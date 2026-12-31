@@ -646,16 +646,14 @@
                 </div>
 
                 <div id="hw-party-panel" class="hidden space-y-4">
-                    <div id="hw-party-summary" class="grid grid-cols-3 gap-3"></div>
-                    <div class="flex items-center justify-between">
-                        <div class="text-xs sm:text-sm font-extrabold text-[#262A2D]">등록된 공대 일정</div>
-                        <button type="button" onclick="window.switchMainTab('schedule'); window.openSchedulePanel(null, null);"
-                            class="px-3.5 py-2 rounded-xl bg-[#2c7a7b] hover:bg-[#236465] text-white text-xs font-extrabold flex items-center gap-1.5 transition">
-                            <i class="ph-bold ph-plus"></i>
-                            <span>일정 등록</span>
-                        </button>
+                    <div id="hw-party-toolbar" class="flex flex-wrap items-center justify-between gap-2.5"></div>
+                    <div id="hw-party-search-wrap" class="hidden">
+                        <input id="hw-party-search-input" type="text" placeholder="공대원, 캐릭터, 직업, 레이드 검색"
+                            oninput="window.onPartyHwSearchInput(this.value)"
+                            class="w-full px-4 py-2.5 rounded-2xl border border-slate-200 bg-slate-50/70 focus:bg-white focus:border-[#2c7a7b] focus:outline-none text-xs sm:text-sm font-semibold transition">
                     </div>
-                    <div id="hw-party-list" class="space-y-2.5"></div>
+                    <div id="hw-party-summary"></div>
+                    <div id="hw-party-list" class="bg-white border border-slate-200 rounded-2xl shadow-xs divide-y divide-slate-100 overflow-hidden"></div>
                 </div>
             </section>
 
@@ -1028,6 +1026,19 @@
             </div>
 
             <div id="slot-add-body" class="px-5 pb-5 divide-y divide-slate-100 overflow-y-auto custom-scroll flex-1"></div>
+        </div>
+    </div>
+
+    <!-- ==================== 공대 숙제 보기 설정 모달 (#modal-party-hw-view) ==================== -->
+    <div id="modal-party-hw-view" onclick="if(event.target===this) window.closePartyHwViewModal();"
+        class="hidden fixed inset-0 z-50 bg-slate-900/50 backdrop-blur-[2px] items-center justify-center p-3 sm:p-4">
+        <div class="w-full max-w-sm bg-white border border-slate-200 rounded-3xl shadow-xl p-5 space-y-5">
+            <div class="flex items-center justify-between gap-2">
+                <h3 class="text-base sm:text-lg font-extrabold text-[#262A2D]">공대 숙제 보기 설정</h3>
+                <button type="button" onclick="window.closePartyHwViewModal()"
+                    class="text-xs sm:text-sm font-extrabold text-[#5eead4] hover:opacity-80 transition">닫기</button>
+            </div>
+            <div id="party-hw-view-body" class="space-y-5"></div>
         </div>
     </div>
 
@@ -1479,7 +1490,15 @@
                 slotAddExpandedOwners: new Set(),
                 slotAddExtOpen: false,
                 slotAddExtRole: '딜러',
-                slotAddExtProf: '숙련'
+                slotAddExtProf: '숙련',
+                partyHwOnlyRemaining: false,
+                partyHwSearchOpen: false,
+                partyHwSearch: '',
+                partyHwExpandedOwners: new Set(),
+                partyHwSort: 'default',
+                partyHwStageMode: 'always',
+                partyHwShowBound: false,
+                partyHwRevealedStageIds: new Set()
             };
 
             const fbState = {
@@ -4525,60 +4544,416 @@
             }
 
             function renderPartyHomeworkPanel() {
-                const list = [...(state.roomData?.schedules || [])].sort((a, b) => {
-                    if (a.done !== b.done) return a.done ? 1 : -1;
-                    return (a.dateStr || '').localeCompare(b.dateStr || '') || timeToMins(a.time) - timeToMins(b.time);
-                });
-                const total = list.length;
-                const done = list.filter(s => s.done).length;
-                const rem = total - done;
+                const allMembers = getSortedMembers().filter(m => m.showInParty !== false || isMyMember(m));
+                const repId = getRepCharId();
+                const roomName = state.roomData?.name || '공대방';
 
+                // 공대원별 그룹핑
+                const ownerMap = new Map();
+                allMembers.forEach(m => {
+                    const ownerKey = m.ownerId || (m.ownerName ? 'name_' + m.ownerName : 'legacy_local');
+                    const ownerName = m.ownerName || (isMyMember(m) ? (state.nickname || '모험가') : '공대원');
+                    if (!ownerMap.has(ownerKey)) {
+                        ownerMap.set(ownerKey, {
+                            ownerKey,
+                            ownerName,
+                            isMe: isMyMember(m),
+                            chars: []
+                        });
+                    }
+                    ownerMap.get(ownerKey).chars.push(m);
+                });
+
+                const ownerList = Array.from(ownerMap.values()).sort((a, b) => {
+                    if (a.isMe !== b.isMe) return a.isMe ? -1 : 1;
+                    return a.ownerName.localeCompare(b.ownerName, 'ko');
+                });
+
+                // 공대 전체 통계 집계
+                let totalRaids = 0;
+                let doneRaids = 0;
+                let totalGold = 0;
+                let earnedGold = 0;
+                let totalTrade = 0;
+                let totalBound = 0;
+                let totalMore = 0;
+                let avgIlvlSum = 0;
+
+                allMembers.forEach(m => {
+                    avgIlvlSum += parseItemLevel(m.ilvl);
+                    const hw = getCharHomework(m);
+                    hw.raidsConfig.forEach(cfg => {
+                        if (!cfg.enabled) return;
+                        totalRaids++;
+                        const g = calcRaidEntryGold(cfg, hw.boundOnly);
+                        totalGold += g.net;
+                        totalTrade += g.trade;
+                        totalBound += g.bound;
+                        totalMore += g.more;
+                        if (hw.raidsDone[cfg.id]) {
+                            doneRaids++;
+                            earnedGold += g.net;
+                        }
+                    });
+                });
+
+                const remainRaids = Math.max(0, totalRaids - doneRaids);
+                const raidPct = totalRaids ? Math.round((doneRaids / totalRaids) * 100) : 0;
+                const avgIlvl = allMembers.length ? Math.round(avgIlvlSum / allMembers.length) : 0;
+
+                // 상단 툴바 (1번 사진 상단)
+                const toolbarEl = byId('hw-party-toolbar');
+                if (toolbarEl) {
+                    toolbarEl.innerHTML = `
+                        <div class="flex flex-wrap items-center gap-2.5 min-w-0">
+                            <span class="px-3.5 py-1.5 rounded-2xl bg-slate-100 border border-slate-200 text-xs sm:text-sm font-extrabold text-[#262A2D] whitespace-nowrap">
+                                ${escapeHtml(roomName)}
+                            </span>
+                            <span class="text-xs font-semibold text-slate-400 tabular-nums">
+                                공대원 ${ownerList.length}명 · 공유 캐릭터 ${allMembers.length}명 · 평균 레벨 ${fmtNum(avgIlvl)}
+                            </span>
+                        </div>
+                        <div class="flex items-center gap-2 ml-auto shrink-0">
+                            <label class="inline-flex items-center gap-2 cursor-pointer select-none mr-1">
+                                <span class="kloa-switch ${state.partyHwOnlyRemaining ? 'active' : ''}">
+                                    <input type="checkbox" ${state.partyHwOnlyRemaining ? 'checked' : ''} onchange="window.togglePartyHwOnlyRemaining()">
+                                    <span class="kloa-switch-thumb"></span>
+                                </span>
+                                <span class="text-xs font-extrabold text-[#262A2D] whitespace-nowrap">남은 것만</span>
+                            </label>
+                            <button type="button" onclick="window.openPartyHwViewModal()"
+                                class="px-3 py-1.5 rounded-xl border border-slate-200 bg-white hover:border-[#2c7a7b] text-xs font-extrabold text-[#262A2D] flex items-center gap-1.5 transition">
+                                <i class="ph-bold ph-sliders-horizontal text-sm"></i>
+                                <span>보기</span>
+                            </button>
+                            <button type="button" onclick="window.togglePartyHwSearch()"
+                                class="px-3 py-1.5 rounded-xl border ${state.partyHwSearchOpen ? 'border-[#2c7a7b] bg-[#eaf4f3] text-[#1b6e6d]' : 'border-slate-200 bg-white text-[#262A2D] hover:border-[#2c7a7b]'} text-xs font-extrabold flex items-center gap-1.5 transition">
+                                <i class="ph-bold ph-magnifying-glass text-sm"></i>
+                                <span>찾기</span>
+                            </button>
+                        </div>
+                    `;
+                }
+
+                const searchWrap = byId('hw-party-search-wrap');
+                if (searchWrap) searchWrap.classList.toggle('hidden', !state.partyHwSearchOpen);
+
+                // 통합 요약 카드 (공대 레이드 / 공대 골드)
                 const sumEl = byId('hw-party-summary');
                 if (sumEl) {
                     sumEl.innerHTML = `
-                        <div class="bg-white border border-slate-200 rounded-2xl p-3.5 text-center shadow-xs">
-                            <div class="text-[11px] font-bold text-slate-400">전체 일정</div>
-                            <div class="text-lg font-extrabold text-[#262A2D] tabular-nums mt-0.5">${total}</div>
-                        </div>
-                        <div class="bg-white border border-slate-200 rounded-2xl p-3.5 text-center shadow-xs">
-                            <div class="text-[11px] font-bold text-slate-400">완료</div>
-                            <div class="text-lg font-extrabold text-[#2c7a7b] tabular-nums mt-0.5">${done}</div>
-                        </div>
-                        <div class="bg-white border border-slate-200 rounded-2xl p-3.5 text-center shadow-xs">
-                            <div class="text-[11px] font-bold text-slate-400">남음</div>
-                            <div class="text-lg font-extrabold text-amber-600 tabular-nums mt-0.5">${rem}</div>
-                        </div>
-                    `;
-                }
-
-                const listEl = byId('hw-party-list');
-                if (!listEl) return;
-                if (!list.length) {
-                    listEl.innerHTML = '<div class="bg-white border border-dashed border-slate-300 rounded-2xl p-8 text-center text-xs font-bold text-slate-400">일정 탭에 등록된 공대 레이드가 없습니다.</div>';
-                    return;
-                }
-
-                listEl.innerHTML = list.map(s => {
-                    const pillsHtml = renderParticipantPillsHtml(s.memberIds);
-                    return `
-                        <div class="bg-white border ${s.done ? 'border-[#b7dfdb] bg-[#eaf4f3]/30' : 'border-slate-200'} rounded-2xl p-4 shadow-xs flex items-start gap-3">
-                            <button type="button" onclick="window.toggleScheduleDone('${escapeHtml(s.id)}')"
-                                class="mt-0.5 w-6 h-6 rounded-lg flex items-center justify-center shrink-0 transition ${s.done ? 'bg-[#2c7a7b] text-white' : 'bg-white border border-slate-300 hover:border-[#2c7a7b]'}">
-                                ${s.done ? '<i class="ph-bold ph-check text-xs"></i>' : ''}
-                            </button>
-                            <div class="flex-1 min-w-0 cursor-pointer" onclick="window.switchMainTab('schedule'); window.openScheduleDetail('${escapeHtml(s.id)}');">
-                                <div class="flex flex-wrap items-center gap-1.5">
-                                    <span class="text-sm font-extrabold text-[#262A2D] ${s.done ? 'line-through opacity-60' : ''}">${escapeHtml(s.raidName)}</span>
-                                    <span class="text-xs font-extrabold ${getDiffTitleColorClass(s.diff)}">${escapeHtml(s.diff)}</span>
-                                    <span class="text-xs font-bold text-slate-400 tabular-nums">· ${formatKoreanDateOption(parseDateKey(s.dateStr))} ${escapeHtml(s.time)}</span>
-                                    ${s.repeatWeekly ? '<span class="px-1.5 py-0.5 rounded-md bg-slate-100 text-slate-500 text-[10px] font-extrabold">매주</span>' : ''}
+                        <div class="bg-white border border-slate-200 rounded-2xl shadow-xs p-4 sm:p-5 grid grid-cols-1 md:grid-cols-12 gap-4 items-center">
+                            <div class="md:col-span-7 space-y-2.5 md:pr-5 md:border-r md:border-slate-100">
+                                <div class="flex items-baseline justify-between gap-2">
+                                    <div class="flex items-baseline gap-2">
+                                        <span class="text-xs sm:text-sm font-extrabold text-slate-500">공대 레이드</span>
+                                        <span class="text-xl sm:text-2xl font-extrabold text-[#262A2D] tabular-nums">${doneRaids} <span class="text-sm sm:text-base font-bold text-slate-400">/ ${totalRaids}</span></span>
+                                    </div>
+                                    <span class="text-xs font-bold text-slate-400 tabular-nums">${remainRaids}개 남음</span>
                                 </div>
-                                ${s.title ? `<div class="text-xs text-slate-500 font-medium mt-0.5">${escapeHtml(s.title)}</div>` : ''}
-                                ${pillsHtml}
+                                <div class="h-2 rounded-full bg-slate-100 overflow-hidden">
+                                    <div class="h-full rounded-full bg-[#2c7a7b] transition-all" style="width:${raidPct}%"></div>
+                                </div>
+                            </div>
+                            <div class="md:col-span-5 space-y-1.5">
+                                <div class="flex flex-wrap items-baseline gap-2">
+                                    <span class="text-xs sm:text-sm font-extrabold text-slate-500">공대 골드</span>
+                                    <span class="text-lg sm:text-2xl font-extrabold text-[#262A2D] tabular-nums">${fmtNum(earnedGold)} <span class="text-xs sm:text-sm font-bold text-slate-400">/ ${fmtNum(totalGold)}</span></span>
+                                </div>
+                                <div class="text-[11px] sm:text-xs font-semibold text-slate-400 tabular-nums">
+                                    유통 ${fmtNum(totalTrade)} · 귀속 ${fmtNum(totalBound)}${totalMore > 0 ? ` · 더보기 -${fmtNum(totalMore)}` : ''}
+                                </div>
                             </div>
                         </div>
                     `;
-                }).join('');
+                }
+
+                // 공대원 아코디언 목록
+                const listEl = byId('hw-party-list');
+                if (!listEl) return;
+
+                if (!ownerList.length) {
+                    listEl.innerHTML = '<div class="p-10 text-center text-xs sm:text-sm font-bold text-slate-400">공유된 공대원 캐릭터가 없습니다.</div>';
+                    return;
+                }
+
+                const q = state.partyHwSearch.trim().toLowerCase();
+
+                const rowsHtml = ownerList.map((group, gIdx) => {
+                    let chars = [...group.chars];
+                    if (state.partyHwSort === 'cp') {
+                        chars.sort((a, b) => {
+                            const cpA = parseCpNum(getEffectiveCombatPower(a));
+                            const cpB = parseCpNum(getEffectiveCombatPower(b));
+                            if (cpA === 0 && cpB === 0) return parseItemLevel(b.ilvl) - parseItemLevel(a.ilvl);
+                            if (cpA === 0) return 1;
+                            if (cpB === 0) return -1;
+                            return cpB - cpA;
+                        });
+                    } else {
+                        chars.sort((a, b) => parseItemLevel(b.ilvl) - parseItemLevel(a.ilvl));
+                    }
+
+                    // 검색 필터
+                    if (q) {
+                        const ownerMatched = group.ownerName.toLowerCase().includes(q);
+                        if (!ownerMatched) {
+                            chars = chars.filter(m => {
+                                const hay = `${m.charName || ''} ${m.job || ''} ${m.server || ''}`.toLowerCase();
+                                return hay.includes(q);
+                            });
+                        }
+                        if (!chars.length) return '';
+                    }
+
+                    let oTotal = 0;
+                    let oDone = 0;
+                    let oTotalGold = 0;
+                    let oEarnedGold = 0;
+                    group.chars.forEach(m => {
+                        const hw = getCharHomework(m);
+                        hw.raidsConfig.forEach(cfg => {
+                            if (!cfg.enabled) return;
+                            oTotal++;
+                            const g = calcRaidEntryGold(cfg, hw.boundOnly);
+                            oTotalGold += g.net;
+                            if (hw.raidsDone[cfg.id]) {
+                                oDone++;
+                                oEarnedGold += g.net;
+                            }
+                        });
+                    });
+
+                    const oPct = oTotal ? Math.round((oDone / oTotal) * 100) : 0;
+                    const expanded = Boolean(q) || state.partyHwExpandedOwners.has(group.ownerKey);
+                    const roleBadge = gIdx === 0 && group.isMe
+                        ? '<span class="px-1.5 py-0.5 rounded-md bg-[#eaf4f3] text-[#1b6e6d] text-[10px] font-extrabold shrink-0">공대장</span>'
+                        : '<span class="px-1.5 py-0.5 rounded-md bg-slate-100 text-slate-400 text-[10px] font-extrabold shrink-0">공대원</span>';
+
+                    const cardsHtml = expanded ? `
+                        <div class="px-3.5 pb-4 pt-1 grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5 gap-2.5 bg-slate-50/40">
+                            ${chars.map(m => {
+                                const hw = getCharHomework(m);
+                                const enabledRaids = hw.raidsConfig.filter(c => c.enabled);
+                                const displayRaids = state.partyHwOnlyRemaining
+                                    ? enabledRaids.filter(c => !hw.raidsDone[c.id])
+                                    : enabledRaids;
+                                const cDone = enabledRaids.filter(c => hw.raidsDone[c.id]).length;
+                                const cTotal = enabledRaids.length;
+                                const cPct = cTotal ? Math.round((cDone / cTotal) * 100) : 0;
+                                const cp = getEffectiveCombatPower(m);
+                                const emblemHtml = getClassEmblemHtml(m.job, m.id === repId, 'md');
+                                const stageInfo = getExpectedRewardStageInfo(m.ilvl, hw.boundOnly);
+                                const showStage = state.partyHwStageMode === 'always' || state.partyHwRevealedStageIds.has(m.id);
+
+                                const raidRows = displayRaids.length
+                                    ? displayRaids.map(cfg => {
+                                        const def = DEFAULT_RAIDS.find(r => r.id === cfg.id);
+                                        const isDone = Boolean(hw.raidsDone[cfg.id]);
+                                        const g = calcRaidEntryGold(cfg, hw.boundOnly);
+                                        return `
+                                            <div class="flex items-center justify-between gap-1.5 px-2 py-1.5 rounded-xl border ${isDone ? 'bg-[#eaf4f3] border-[#b7dfdb]' : 'bg-slate-50/70 border-slate-200'}">
+                                                <div class="min-w-0">
+                                                    <div class="text-[11px] font-extrabold text-[#262A2D] truncate">${escapeHtml(def?.name || cfg.id)}</div>
+                                                    <div class="text-[10px] font-bold ${getDiffTitleColorClass(cfg.diff)}">${escapeHtml(cfg.diff)}</div>
+                                                </div>
+                                                <div class="text-right tabular-nums shrink-0">
+                                                    <div class="text-[11px] font-extrabold ${g.net >= 0 ? 'text-amber-600' : 'text-rose-500'}">${fmtNum(g.net)}</div>
+                                                    ${(state.partyHwShowBound && g.bound > 0) ? `<div class="text-[9px] font-semibold text-slate-400">귀속 ${fmtNum(g.bound)}</div>` : ''}
+                                                </div>
+                                            </div>
+                                        `;
+                                    }).join('')
+                                    : '<div class="py-2 text-[11px] font-semibold text-slate-400">남은 레이드 없음</div>';
+
+                                return `
+                                    <div class="bg-white border border-slate-200 rounded-2xl p-2.5 shadow-xs space-y-2 flex flex-col">
+                                        <div class="flex items-center gap-2 min-w-0">
+                                            ${emblemHtml}
+                                            <div class="min-w-0 flex-1">
+                                                <div class="text-xs sm:text-[13px] font-extrabold text-[#262A2D] truncate">${escapeHtml(m.charName)}</div>
+                                                <div class="flex items-center gap-1 text-[10px] font-bold tabular-nums mt-0.5 flex-wrap">
+                                                    <span class="text-slate-400">${fmtNum(m.ilvl)}</span>
+                                                    <span class="text-slate-500">·</span>
+                                                    <button type="button" onclick="window.togglePartyHwCharStage('${escapeHtml(m.id)}')"
+                                                        class="${cp ? 'text-[#5eead4] font-extrabold' : 'text-slate-400'} hover:underline">${cp || '-'}</button>
+                                                </div>
+                                            </div>
+                                        </div>
+                                        ${showStage ? `<div class="text-[10px] font-bold text-slate-300 tabular-nums px-0.5">예상 보상 ${stageInfo.stage}단계 ${stageInfo.isMax ? '<span class="text-[#5eead4]">최고</span>' : `<span class="text-slate-400">다음 ${fmtNum(stageInfo.nextGold)}</span>`}</div>` : ''}
+                                        <div class="space-y-1">
+                                            <div class="flex items-center justify-between text-[10px] tabular-nums">
+                                                <span class="font-bold text-slate-500">레이드 <strong class="text-[#262A2D]">${cDone}/${cTotal}</strong></span>
+                                                <span class="font-extrabold text-amber-600">${cPct}%</span>
+                                            </div>
+                                            <div class="h-1 rounded-full bg-slate-100 overflow-hidden">
+                                                <div class="h-full rounded-full bg-[#2c7a7b]" style="width:${cPct}%"></div>
+                                            </div>
+                                        </div>
+                                        <div class="space-y-1.5 flex-1">${raidRows}</div>
+                                    </div>
+                                `;
+                            }).join('')}
+                        </div>
+                    ` : '';
+
+                    return `
+                        <div>
+                            <button type="button" onclick="window.togglePartyHwOwner('${escapeHtml(group.ownerKey)}')"
+                                class="w-full px-4 py-3.5 flex flex-wrap items-center justify-between gap-3 hover:bg-slate-50/70 transition text-left">
+                                <div class="flex items-center gap-2 min-w-0">
+                                    <i class="ph-bold ph-caret-right text-xs text-slate-400 transition-transform ${expanded ? 'rotate-90' : ''}"></i>
+                                    <span class="text-sm font-extrabold text-[#262A2D] truncate">${escapeHtml(group.ownerName)}</span>
+                                    ${roleBadge}
+                                    <span class="text-xs font-semibold text-slate-400 tabular-nums shrink-0">${group.chars.length}명</span>
+                                </div>
+                                <div class="flex items-center gap-3 ml-auto shrink-0">
+                                    <div class="hidden sm:block w-24 h-1.5 rounded-full bg-slate-100 overflow-hidden">
+                                        <div class="h-full rounded-full bg-[#2c7a7b] transition-all" style="width:${oPct}%"></div>
+                                    </div>
+                                    <span class="text-xs font-bold text-slate-400 tabular-nums whitespace-nowrap">
+                                        레이드 <strong class="text-[#262A2D]">${oDone}/${oTotal}</strong> · <strong class="text-[#262A2D]">${fmtNum(oEarnedGold)}</strong> / ${fmtNum(oTotalGold)}
+                                    </span>
+                                </div>
+                            </button>
+                            ${cardsHtml}
+                        </div>
+                    `;
+                }).filter(Boolean).join('');
+
+                listEl.innerHTML = rowsHtml || '<div class="p-8 text-center text-xs font-bold text-slate-400">검색 결과가 없습니다.</div>';
+            }
+
+            window.togglePartyHwOwner = function (ownerKey) {
+                if (state.partyHwExpandedOwners.has(ownerKey)) {
+                    state.partyHwExpandedOwners.delete(ownerKey);
+                } else {
+                    state.partyHwExpandedOwners.add(ownerKey);
+                }
+                renderPartyHomeworkPanel();
+            };
+
+            window.togglePartyHwOnlyRemaining = function () {
+                state.partyHwOnlyRemaining = !state.partyHwOnlyRemaining;
+                renderPartyHomeworkPanel();
+            };
+
+            window.togglePartyHwSearch = function () {
+                state.partyHwSearchOpen = !state.partyHwSearchOpen;
+                renderPartyHomeworkPanel();
+                if (state.partyHwSearchOpen) {
+                    setTimeout(() => byId('hw-party-search-input')?.focus(), 50);
+                }
+            };
+
+            window.onPartyHwSearchInput = function (val) {
+                state.partyHwSearch = String(val || '');
+                renderPartyHomeworkPanel();
+            };
+
+            window.togglePartyHwCharStage = function (charId) {
+                if (state.partyHwStageMode === 'always') return;
+                if (state.partyHwRevealedStageIds.has(charId)) {
+                    state.partyHwRevealedStageIds.delete(charId);
+                } else {
+                    state.partyHwRevealedStageIds.add(charId);
+                }
+                renderPartyHomeworkPanel();
+            };
+
+            window.openPartyHwViewModal = function () {
+                const m = byId('modal-party-hw-view');
+                if (m) {
+                    m.classList.remove('hidden');
+                    m.classList.add('flex');
+                }
+                renderPartyHwViewModal();
+            };
+
+            window.closePartyHwViewModal = function () {
+                const m = byId('modal-party-hw-view');
+                if (m) {
+                    m.classList.add('hidden');
+                    m.classList.remove('flex');
+                }
+            };
+
+            window.setPartyHwSort = function (mode) {
+                state.partyHwSort = mode === 'cp' ? 'cp' : 'default';
+                renderPartyHwViewModal();
+                renderPartyHomeworkPanel();
+            };
+
+            window.setPartyHwStageMode = function (mode) {
+                state.partyHwStageMode = mode === 'click' ? 'click' : 'always';
+                if (state.partyHwStageMode === 'click') state.partyHwRevealedStageIds.clear();
+                renderPartyHwViewModal();
+                renderPartyHomeworkPanel();
+            };
+
+            window.togglePartyHwShowBound = function () {
+                state.partyHwShowBound = !state.partyHwShowBound;
+                renderPartyHwViewModal();
+                renderPartyHomeworkPanel();
+            };
+
+            function renderPartyHwViewModal() {
+                const body = byId('party-hw-view-body');
+                if (!body) return;
+                const sortDef = state.partyHwSort === 'default';
+                const stageAlways = state.partyHwStageMode === 'always';
+
+                body.innerHTML = `
+                    <div class="space-y-2">
+                        <div class="text-xs font-extrabold text-slate-400">공대원별 캐릭터 정렬</div>
+                        <div class="grid grid-cols-2 p-1 rounded-2xl bg-slate-100 gap-1">
+                            <button type="button" onclick="window.setPartyHwSort('default')"
+                                class="py-2 rounded-xl text-xs font-extrabold transition ${sortDef ? 'bg-white text-[#262A2D] shadow-xs border border-slate-200' : 'text-slate-500 hover:text-[#262A2D]'}">
+                                기본 순서
+                            </button>
+                            <button type="button" onclick="window.setPartyHwSort('cp')"
+                                class="py-2 rounded-xl text-xs font-extrabold transition ${!sortDef ? 'bg-white text-[#262A2D] shadow-xs border border-slate-200' : 'text-slate-500 hover:text-[#262A2D]'}">
+                                전투력 높은 순
+                            </button>
+                        </div>
+                        <div class="text-[11px] font-medium text-slate-400">전투력순에서는 미갱신 캐릭터가 뒤에 표시됩니다.</div>
+                    </div>
+
+                    <div class="space-y-2">
+                        <div class="text-xs font-extrabold text-slate-400">예상 보상 단계</div>
+                        <button type="button" onclick="window.setPartyHwStageMode('always')"
+                            class="w-full p-3.5 rounded-2xl border text-left flex items-center gap-3 transition ${stageAlways ? 'border-[#5eead4] bg-[#eaf4f3]' : 'border-slate-200 bg-white hover:bg-slate-50'}">
+                            <span class="w-5 h-5 rounded-full border-2 flex items-center justify-center shrink-0 ${stageAlways ? 'border-[#5eead4]' : 'border-slate-400'}">
+                                ${stageAlways ? '<span class="w-2.5 h-2.5 rounded-full bg-[#5eead4]"></span>' : ''}
+                            </span>
+                            <div>
+                                <div class="text-xs sm:text-sm font-extrabold ${stageAlways ? 'text-[#5eead4]' : 'text-[#262A2D]'}">항상 표시</div>
+                                <div class="text-[11px] font-medium text-slate-400">전투력 아래에 예상 단계 표시</div>
+                            </div>
+                        </button>
+                        <button type="button" onclick="window.setPartyHwStageMode('click')"
+                            class="w-full p-3.5 rounded-2xl border text-left flex items-center gap-3 transition ${!stageAlways ? 'border-[#5eead4] bg-[#eaf4f3]' : 'border-slate-200 bg-white hover:bg-slate-50'}">
+                            <span class="w-5 h-5 rounded-full border-2 flex items-center justify-center shrink-0 ${!stageAlways ? 'border-[#5eead4]' : 'border-slate-400'}">
+                                ${!stageAlways ? '<span class="w-2.5 h-2.5 rounded-full bg-[#5eead4]"></span>' : ''}
+                            </span>
+                            <div>
+                                <div class="text-xs sm:text-sm font-extrabold ${!stageAlways ? 'text-[#5eead4]' : 'text-[#262A2D]'}">전투력 눌러 보기</div>
+                                <div class="text-[11px] font-medium text-slate-400">전투력 숫자를 눌렀을 때만 표시</div>
+                            </div>
+                        </button>
+                    </div>
+
+                    <div class="pt-3 border-t border-slate-100 flex items-center justify-between gap-3">
+                        <div>
+                            <div class="text-xs sm:text-sm font-extrabold text-[#262A2D]">귀속 골드</div>
+                            <div class="text-[11px] font-medium text-slate-400">레이드별 총 골드와 함께 표시</div>
+                        </div>
+                        <label class="kloa-switch ${state.partyHwShowBound ? 'active' : ''}">
+                            <input type="checkbox" ${state.partyHwShowBound ? 'checked' : ''} onchange="window.togglePartyHwShowBound()">
+                            <span class="kloa-switch-thumb"></span>
+                        </label>
+                    </div>
+                `;
             }
 
             // ==================== 숙제 편집 모달 (레이드 전용) ====================
