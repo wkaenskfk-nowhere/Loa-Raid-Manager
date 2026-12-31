@@ -2429,7 +2429,8 @@
                     resetEl.textContent = getNextWeeklyResetCountdown();
                 }
 
-                const members = getSortedMembers();
+                const allMembers = getSortedMembers();
+                const members = allMembers.filter(m => isMyMember(m));
                 const repId = getRepCharId();
 
                 let totalRaids = 0;
@@ -2668,8 +2669,8 @@
                 const partyCard = byId('home-party-card');
                 if (partyCard) {
                     const roomTitle = state.roomData?.name || '공대방';
-                    const sharedChars = members.filter(m => m.showInParty !== false).length;
-                    const ownerCount = getOwnerNamesList(members).length;
+                    const sharedChars = allMembers.filter(m => m.showInParty !== false).length;
+                    const ownerCount = getOwnerNamesList(allMembers).length;
                     const partyScheds = state.roomData?.schedules || [];
                     const partyDone = partyScheds.filter(s => s.done).length;
                     const headerCountText = partyScheds.length ? `${partyDone} / ${partyScheds.length}` : `${doneRaids} / ${totalRaids}`;
@@ -4228,12 +4229,9 @@
                 }
 
                 const allMembers = getSortedMembers();
-                const multiOwner = hasMultipleOwners(allMembers);
-                if (!multiOwner && state.hwOwnerFilter !== 'all') state.hwOwnerFilter = 'all';
-
-                const members = state.hwOwnerFilter === 'mine'
-                    ? allMembers.filter(m => isMyMember(m))
-                    : allMembers;
+                const members = allMembers.filter(m => isMyMember(m));
+                const multiOwner = false;
+                state.hwOwnerFilter = 'mine';
                 const repId = getRepCharId();
 
                 let totalRaids = 0;
@@ -4329,23 +4327,11 @@
                     }).join('');
                 }
 
-                // 여러 공대원이 캐릭터를 올린 경우에만 '내 캐릭터만 / 전체' 필터 표시
+                // 여러 공대원이 캐릭터를 올린 경우에만 '내 캐릭터만 / 전체' 필터 표시 (본인 캐릭터 전용 모드에서는 숨김)
                 const ownerWrap = byId('hw-owner-filter-wrap');
                 if (ownerWrap) {
-                    if (multiOwner) {
-                        ownerWrap.classList.remove('hidden');
-                        ownerWrap.classList.add('inline-flex');
-                        const myCnt = allMembers.filter(m => isMyMember(m)).length;
-                        ownerWrap.innerHTML = `
-                            <button type="button" onclick="window.setHwOwnerFilter('all')"
-                                class="px-2.5 py-1 rounded-full text-[11px] font-extrabold border transition ${state.hwOwnerFilter === 'all' ? 'bg-[#2c7a7b] text-white border-[#2c7a7b]' : 'bg-white text-slate-500 border-slate-200'}">전체</button>
-                            <button type="button" onclick="window.setHwOwnerFilter('mine')"
-                                class="px-2.5 py-1 rounded-full text-[11px] font-extrabold border transition ${state.hwOwnerFilter === 'mine' ? 'bg-[#2c7a7b] text-white border-[#2c7a7b]' : 'bg-white text-slate-500 border-slate-200'}">내 원정대 ${myCnt}</button>
-                        `;
-                    } else {
-                        ownerWrap.classList.add('hidden');
-                        ownerWrap.classList.remove('inline-flex');
-                    }
+                    ownerWrap.classList.add('hidden');
+                    ownerWrap.classList.remove('inline-flex');
                 }
 
                 const onlyRemChk = byId('hw-only-rem-checkbox');
@@ -4353,7 +4339,7 @@
                 if (onlyRemChk) onlyRemChk.checked = state.hwOnlyRemaining;
                 if (onlyRemSw) onlyRemSw.classList.toggle('active', state.hwOnlyRemaining);
 
-                if (byId('hw-group-label')) byId('hw-group-label').textContent = state.hwOwnerFilter === 'mine' ? '내 원정대 캐릭터' : '원정대 캐릭터';
+                if (byId('hw-group-label')) byId('hw-group-label').textContent = '내 원정대 캐릭터';
                 byId('hw-group-count').textContent = `${members.length}명`;
                 byId('hw-group-progress').textContent = `레이드 ${doneRaids}/${totalRaids}`;
 
@@ -4861,9 +4847,9 @@
                 const detailPanel = byId('char-detail-panel');
                 const detailBackdrop = byId('char-detail-backdrop');
                 if (!box) return;
-                const members = getSortedMembers();
+                const members = getSortedMembers().filter(m => isMyMember(m));
                 const repId = getRepCharId();
-                const multiOwner = hasMultipleOwners(members);
+                const multiOwner = false;
 
                 if (!members.length) {
                     state.selectedCharId = null;
