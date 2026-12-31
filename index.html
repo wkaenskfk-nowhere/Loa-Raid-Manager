@@ -289,7 +289,7 @@
             <!-- 로고 & 타이틀 -->
             <div class="text-center space-y-2">
                 <div class="w-14 h-14 rounded-2xl bg-[#eaf4f3] text-[#1b6e6d] mx-auto flex items-center justify-center shadow-xs">
-                    <i class="ph-fill ph-swords text-3xl"></i>
+                    <i class="ph-fill ph-swords text-2xl"></i>
                 </div>
                 <h1 class="text-2xl font-extrabold tracking-tight text-[#262A2D]">로아 공대 매니저</h1>
                 <p class="text-xs sm:text-sm text-slate-500 font-medium">공대 일정 · 파티 편성 · 레이드 숙제를 한 곳에서 관리하세요</p>
@@ -4151,37 +4151,62 @@
                 renderSchedDetailPanel();
             };
 
-            // ==================== TAB 2: 숙제 (내 숙제 / 공대 숙제) ====================
-            window.setHwSubTab = function (sub) {
-                state.hwSubTab = sub;
-                const isMine = sub === 'mine';
-                byId('hw-sub-mine').className = isMine
-                    ? 'px-4 py-2 rounded-xl text-xs sm:text-sm font-extrabold bg-white text-[#262A2D] shadow-xs transition'
-                    : 'px-4 py-2 rounded-xl text-xs sm:text-sm font-bold text-slate-600 transition';
-                byId('hw-sub-party').className = !isMine
-                    ? 'px-4 py-2 rounded-xl text-xs sm:text-sm font-extrabold bg-white text-[#262A2D] shadow-xs transition'
-                    : 'px-4 py-2 rounded-xl text-xs sm:text-sm font-bold text-slate-600 transition';
-                byId('hw-mine-panel').classList.toggle('hidden', !isMine);
-                byId('hw-party-panel').classList.toggle('hidden', isMine);
-                byId('btn-hw-edit').classList.toggle('hidden', !isMine);
-                renderHomeworkTab();
-            };
+            function getExpectedRewardStageInfo(ilvl, boundOnly) {
+                const lvl = parseItemLevel(ilvl);
+                const candidates = [];
+                DEFAULT_RAIDS.forEach(function (raid) {
+                    HW_DIFF_ORDER.forEach(function (diff) {
+                        const info = raid.diffs && raid.diffs[diff];
+                        if (!info || lvl < info.minIlvl) return;
+                        const net = boundOnly ? (info.trade + info.bound) : info.trade;
+                        candidates.push({ raidId: raid.id, raidName: raid.name, diff: diff, net: net, minIlvl: info.minIlvl });
+                    });
+                });
+                const bestByRaid = DEFAULT_RAIDS.map(function (raid) {
+                    const list = candidates.filter(function (c) { return c.raidId === raid.id; });
+                    if (!list.length) return null;
+                    return list.sort(function (a, b) { return b.net - a.net; })[0];
+                }).filter(Boolean).sort(function (a, b) { return b.net - a.net; });
+
+                const topTwo = bestByRaid.slice(0, 2);
+                const currentGold = topTwo.reduce(function (sum, item) { return sum + item.net; }, 0);
+
+                // 레벨 구간별 예상 보상 단계(1~9단계) 산출
+                let stage = 1;
+                if (lvl >= 1800) stage = 9;
+                else if (lvl >= 1785) stage = 8;
+                else if (lvl >= 1770) stage = 7;
+                else if (lvl >= 1755) stage = 6;
+                else if (lvl >= 1740) stage = 5;
+                else if (lvl >= 1725) stage = 4;
+                else if (lvl >= 1710) stage = 3;
+                else if (lvl >= 1700) stage = 2;
+
+                const nextStageGold = stage < 9 ? currentGold + 15000 : currentGold;
+                const delta = nextStageGold - currentGold;
+
+                return {
+                    stage: stage,
+                    isMax: stage >= 9,
+                    currentGold: currentGold,
+                    nextGold: nextStageGold,
+                    delta: delta
+                };
+            }
 
             window.setHwRaidFilter = function (raidId) {
-                state.hwRaidFilter = raidId;
+                state.hwRaidFilter = raidId || 'all';
                 renderHomeworkTab();
             };
 
-            window.setHwOwnerFilter = function (mode) {
-                state.hwOwnerFilter = mode;
+            window.setHwOwnerFilter = function (ownerFilter) {
+                state.hwOwnerFilter = ownerFilter === 'mine' ? 'mine' : 'all';
                 renderHomeworkTab();
             };
 
             window.toggleHwOnlyRemaining = function () {
                 const chk = byId('hw-only-rem-checkbox');
-                state.hwOnlyRemaining = Boolean(chk?.checked);
-                const sw = byId('hw-only-rem-switch');
-                if (sw) sw.classList.toggle('active', state.hwOnlyRemaining);
+                state.hwOnlyRemaining = chk ? Boolean(chk.checked) : !state.hwOnlyRemaining;
                 renderHomeworkTab();
             };
 
@@ -4189,11 +4214,11 @@
                 const m = (state.roomData?.members || []).find(x => x.id === charId);
                 if (!m) return;
                 const hw = getCharHomework(m);
+                if (!hw.raidsDone || typeof hw.raidsDone !== 'object') hw.raidsDone = {};
                 hw.raidsDone[raidId] = !hw.raidsDone[raidId];
                 saveCurrentRoom();
                 syncHomeworkToCloud(charId, hw);
-                renderHomeworkTab();
-                if (state.schedDetailId) renderSchedDetailPanel();
+                renderAll();
             };
 
             function renderHomeworkTab() {
@@ -4375,6 +4400,11 @@
                     const cp = getEffectiveCombatPower(m);
                     const pct = cardTotal ? Math.round((cardDone / cardTotal) * 100) : 0;
                     const showOwnerTag = multiOwner && m.ownerName;
+                    const stageInfo = getExpectedRewardStageInfo(m.ilvl, hw.boundOnly);
+                    const deltaSign = stageInfo.delta >= 0 ? '+' : '';
+                    const stageSubHtml = stageInfo.isMax
+                        ? '<span class="text-[#5eead4] font-extrabold">최고 단계</span>'
+                        : `다음 ${fmtNum(stageInfo.nextGold)} <span class="${stageInfo.delta >= 0 ? 'text-emerald-400' : 'text-rose-400'}">(${deltaSign}${fmtNum(stageInfo.delta)})</span>`;
 
                     const raidRowsHtml = displayRaids.length
                         ? displayRaids.map(cfg => {
@@ -4407,17 +4437,19 @@
                     visibleCards.push(`
                         <div class="bg-white border border-slate-200 rounded-2xl p-2.5 sm:p-3 shadow-xs space-y-2 flex flex-col">
                             <div class="flex items-start justify-between gap-1.5">
-                                <div class="flex items-center gap-2 min-w-0">
+                                <div class="flex items-center gap-2 min-w-0 flex-1">
                                     ${emblemHtml}
-                                    <div class="min-w-0">
-                                        <div class="flex items-center gap-1">
-                                            <span class="text-xs font-extrabold text-[#262A2D] truncate">${escapeHtml(m.charName)}</span>
+                                    <div class="min-w-0 flex-1">
+                                        <div class="flex items-center gap-1 min-w-0">
+                                            <span class="text-xs sm:text-[13px] font-extrabold text-[#262A2D] truncate">${escapeHtml(m.charName)}</span>
                                             ${showOwnerTag ? `<span class="px-1 py-0.5 rounded bg-slate-100 text-slate-500 text-[9px] font-bold shrink-0">${escapeHtml(m.ownerName)}</span>` : ''}
                                         </div>
-                                        <div class="flex items-center gap-1 text-[10px] font-semibold text-slate-500 tabular-nums mt-0.5">
-                                            <span class="truncate">${fmtNum(m.ilvl)}${cp ? ` · <span class="text-[#1b6e6d] font-extrabold">${escapeHtml(cp)}</span>` : ''}</span>
+                                        <div class="flex items-center gap-1 text-[10px] font-bold tabular-nums mt-0.5 min-w-0 flex-wrap">
+                                            <span class="text-slate-400 whitespace-nowrap">${fmtNum(m.ilvl)}</span>
+                                            <span class="text-slate-500">·</span>
+                                            <span class="${cp ? 'text-[#5eead4] font-extrabold' : 'text-slate-400'} whitespace-nowrap">${cp || '-'}</span>
                                             <button type="button" onclick="window.refreshSingleCharacter('${escapeHtml(m.id)}')" title="캐릭터 정보 갱신"
-                                                class="text-slate-400 hover:text-[#2c7a7b] shrink-0 transition">
+                                                class="text-slate-400 hover:text-[#2c7a7b] shrink-0 transition ml-0.5">
                                                 <i class="ph-bold ph-arrows-clockwise text-[11px]"></i>
                                             </button>
                                         </div>
@@ -4427,6 +4459,11 @@
                                     class="w-6 h-6 rounded-lg hover:bg-slate-100 text-slate-400 hover:text-[#262A2D] flex items-center justify-center shrink-0 transition">
                                     <i class="ph-bold ph-dots-three text-sm"></i>
                                 </button>
+                            </div>
+
+                            <div class="px-1 py-0.5 text-[10px] font-semibold tabular-nums leading-tight truncate">
+                                <span class="font-extrabold text-slate-200">예상 보상 ${stageInfo.stage}단계</span>
+                                <span class="text-slate-400 ml-1">${stageSubHtml}</span>
                             </div>
 
                             <div class="space-y-1">
