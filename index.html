@@ -107,11 +107,15 @@
         .kloa-switch.active .kloa-switch-thumb { transform: translateX(18px); }
         .kloa-switch.dark-active { background-color: #262A2D; }
         .kloa-switch.dark-active .kloa-switch-thumb { transform: translateX(18px); }
+        .kloa-switch.amber-active { background-color: #d97706; }
+        .kloa-switch.amber-active .kloa-switch-thumb { transform: translateX(18px); }
         .custom-scroll::-webkit-scrollbar { width: 6px; height: 6px; }
         .custom-scroll::-webkit-scrollbar-track { background: transparent; }
         .custom-scroll::-webkit-scrollbar-thumb { background: #3a4048; border-radius: 9999px; }
         @keyframes toastIn { from { opacity: 0; transform: translate(-50%, 10px); } to { opacity: 1; transform: translate(-50%, 0); } }
         .toast-anim { animation: toastIn 0.2s ease forwards; }
+        @keyframes drawerInRight { from { transform: translateX(100%); opacity: 0.7; } to { transform: translateX(0); opacity: 1; } }
+        .drawer-in-right { animation: drawerInRight 0.22s cubic-bezier(0.22, 1, 0.36, 1) forwards; }
     </style>
 </head>
 <body class="min-h-[100dvh] bg-[#f4f6f8] text-[#262A2D]">
@@ -222,24 +226,28 @@
 
         <main class="flex-1 w-full max-w-7xl mx-auto px-3 sm:px-5 pt-4 sm:pt-6 app-main-pad">
             <!-- TAB 0: 홈 -->
-            <section id="tab-home" class="max-w-3xl mx-auto space-y-3.5 sm:space-y-4">
-                <div class="px-1 pt-0.5 space-y-1">
-                    <h1 id="home-date-title" class="text-xl sm:text-2xl font-extrabold tracking-tight text-[#262A2D]">12월 31일 목요일</h1>
-                    <div class="flex flex-wrap items-center gap-x-2.5 gap-y-1 text-xs sm:text-sm font-semibold text-slate-500">
-                        <span class="inline-flex items-center gap-1 tabular-nums">
-                            <i class="ph ph-clock text-sm text-slate-400"></i>
-                            <span id="home-reset-countdown">주간 초기화까지 계산 중</span>
-                        </span>
-                        <span class="text-slate-300">|</span>
-                        <button type="button" onclick="window.switchMainTab('homework')" class="inline-flex items-center gap-0.5 hover:underline whitespace-nowrap">
-                            <span>주간 레이드</span>
-                            <span id="home-rem-raid-label" class="font-extrabold text-[#1b6e6d] tabular-nums ml-0.5">0개 남음</span>
-                            <i class="ph-bold ph-caret-right text-xs text-[#1b6e6d]"></i>
-                        </button>
+            <section id="tab-home" class="max-w-5xl mx-auto space-y-4">
+                <div class="px-1 pt-0.5 flex flex-wrap items-center justify-between gap-2">
+                    <div class="flex flex-wrap items-baseline gap-x-3 gap-y-1">
+                        <h1 id="home-date-title" class="text-xl sm:text-2xl font-extrabold tracking-tight text-[#262A2D]">12월 31일 목요일</h1>
+                        <div class="flex flex-wrap items-center gap-x-2.5 gap-y-1 text-xs sm:text-sm font-semibold text-slate-500">
+                            <span class="inline-flex items-center gap-1 tabular-nums">
+                                <i class="ph ph-clock text-sm text-slate-400"></i>
+                                <span id="home-reset-countdown">주간 초기화까지 계산 중</span>
+                            </span>
+                            <span class="text-slate-300">|</span>
+                            <button type="button" onclick="window.switchMainTab('homework')" class="inline-flex items-center gap-0.5 hover:underline whitespace-nowrap">
+                                <span>주간 레이드</span>
+                                <span id="home-rem-raid-label" class="font-extrabold text-[#1b6e6d] tabular-nums ml-0.5">0개 남음</span>
+                                <i class="ph-bold ph-caret-right text-xs text-[#1b6e6d]"></i>
+                            </button>
+                        </div>
                     </div>
                 </div>
-                <div id="home-raid-card" class="bg-white border border-slate-200/90 rounded-3xl p-4 sm:p-5 shadow-xs space-y-3.5"></div>
-                <div id="home-schedule-card" class="bg-white border border-slate-200/90 rounded-3xl p-4 sm:p-5 shadow-xs space-y-3.5"></div>
+                <div class="grid grid-cols-1 lg:grid-cols-12 gap-4">
+                    <div id="home-raid-card" class="lg:col-span-7 bg-white border border-slate-200/90 rounded-3xl p-4 sm:p-5 shadow-xs flex flex-col justify-between space-y-4"></div>
+                    <div id="home-schedule-card" class="lg:col-span-5 bg-white border border-slate-200/90 rounded-3xl p-4 sm:p-5 shadow-xs flex flex-col justify-between space-y-4"></div>
+                </div>
                 <div id="home-party-card" class="bg-white border border-slate-200/90 rounded-3xl p-4 sm:p-5 shadow-xs space-y-3.5"></div>
             </section>
 
@@ -323,7 +331,7 @@
 
                 <!-- 내 숙제 패널 -->
                 <div id="hw-mine-panel" class="space-y-4">
-                    <div id="hw-summary-grid" class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-3"></div>
+                    <div id="hw-summary-grid" class="w-full"></div>
                     <div class="flex flex-wrap items-center justify-between gap-3">
                         <div id="hw-filter-chips" class="flex flex-wrap items-center gap-1.5"></div>
                         <label class="inline-flex items-center gap-2 cursor-pointer select-none ml-auto">
@@ -434,18 +442,27 @@
         </nav>
     </div>
 
-    <!-- 숙제 편집 모달 -->
-    <div id="modal-hw-edit" class="hidden fixed inset-0 z-50 bg-slate-900/45 backdrop-blur-[2px] items-center justify-center p-3 sm:p-4">
-        <div class="w-full max-w-lg bg-white border border-slate-200 rounded-3xl shadow-xl overflow-hidden flex flex-col max-h-[90dvh]">
-            <div class="px-5 py-4 border-b border-slate-100 flex items-center justify-between gap-3 shrink-0">
-                <div class="flex items-center gap-3 min-w-0">
+    <!-- 숙제 편집 우측 슬라이드 드로어 -->
+    <div id="modal-hw-edit" onclick="if(event.target===this) window.closeHwEditModal();" class="hidden fixed inset-0 z-50 bg-slate-900/50 backdrop-blur-[1px]">
+        <div id="hw-edit-card" class="fixed right-0 top-0 bottom-0 w-full max-w-[26rem] bg-white border-l border-slate-200 shadow-2xl overflow-hidden flex flex-col drawer-in-right">
+            <div class="px-5 py-4 border-b border-slate-100 flex items-center justify-between gap-2 shrink-0 relative">
+                <button type="button" onclick="window.toggleHwEditCharDropdown()" class="flex items-center gap-2.5 min-w-0 text-left hover:opacity-85 transition">
                     <div id="hw-edit-emblem" class="shrink-0"></div>
                     <div class="min-w-0">
-                        <div class="flex items-center gap-1.5"><span id="hw-edit-name" class="text-base font-extrabold text-[#262A2D] truncate">캐릭터</span><span id="hw-edit-rep-badge" class="hidden px-1.5 py-0.5 rounded-md bg-[#eaf4f3] text-[#1b6e6d] text-[10px] font-extrabold">대표</span></div>
-                        <div id="hw-edit-meta" class="text-xs font-semibold text-slate-500 tabular-nums">-</div>
+                        <div class="flex items-center gap-1.5">
+                            <span id="hw-edit-name" class="text-base font-extrabold text-[#262A2D] truncate">캐릭터</span>
+                            <span id="hw-edit-rep-badge" class="hidden px-1.5 py-0.5 rounded-md bg-[#eaf4f3] text-[#1b6e6d] text-[10px] font-extrabold shrink-0">대표</span>
+                            <i id="hw-edit-caret" class="ph-bold ph-caret-down text-xs text-slate-400 shrink-0 transition-transform"></i>
+                        </div>
+                        <div id="hw-edit-meta" class="text-xs font-semibold text-slate-500 tabular-nums truncate">-</div>
                     </div>
+                </button>
+                <div class="flex items-center gap-1 shrink-0">
+                    <button type="button" onclick="window.stepHwEditChar(-1)" title="이전 캐릭터" class="w-8 h-8 rounded-xl hover:bg-slate-100 text-slate-400 hover:text-[#262A2D] flex items-center justify-center transition"><i class="ph-bold ph-caret-left text-base"></i></button>
+                    <button type="button" onclick="window.stepHwEditChar(1)" title="다음 캐릭터" class="w-8 h-8 rounded-xl hover:bg-slate-100 text-slate-400 hover:text-[#262A2D] flex items-center justify-center transition"><i class="ph-bold ph-caret-right text-base"></i></button>
+                    <button type="button" onclick="window.closeHwEditModal()" title="닫기" class="w-8 h-8 rounded-xl hover:bg-slate-100 text-slate-400 hover:text-[#262A2D] flex items-center justify-center transition ml-0.5"><i class="ph-bold ph-x text-base"></i></button>
                 </div>
-                <button type="button" onclick="window.closeHwEditModal()" class="w-8 h-8 rounded-xl hover:bg-slate-100 text-slate-400 flex items-center justify-center"><i class="ph-bold ph-x text-base"></i></button>
+                <div id="hw-edit-char-dropdown" class="hidden absolute left-4 top-[calc(100%-0.25rem)] z-30 w-64 max-h-72 overflow-y-auto custom-scroll bg-white border border-slate-200 rounded-2xl shadow-xl p-1.5 space-y-0.5"></div>
             </div>
             <div id="hw-edit-body" class="p-5 space-y-4 overflow-y-auto custom-scroll flex-1"></div>
         </div>
@@ -603,9 +620,9 @@
             const isSupportClass = j => SUPPORT_CLASSES.includes(String(j||'').trim());
 
             const DEFAULT_RAIDS = [
-                { id:'belgardin', name:'벨가르딘', size:8, diffs:{ '노말':{minIlvl:1700,trade:0,bound:45000,more:10000}, '하드':{minIlvl:1730,trade:37000,bound:21000,more:14000}, '마스터':{minIlvl:1760,trade:50500,bound:15500,more:17000}, '나이트메어':{minIlvl:1800,trade:75000,bound:0,more:20000} } },
-                { id:'serca', name:'세르카', size:4, diffs:{ '노말':{minIlvl:1700,trade:0,bound:57500,more:12000}, '하드':{minIlvl:1730,trade:42500,bound:20000,more:15000}, '마스터':{minIlvl:1740,trade:57000,bound:10500,more:18000}, '나이트메어':{minIlvl:1790,trade:80000,bound:0,more:22000} } },
-                { id:'horizon', name:'지평의 성당', size:4, diffs:{ '노말':{minIlvl:1700,trade:0,bound:30000,more:8000}, '하드':{minIlvl:1720,trade:0,bound:40000,more:10000}, '마스터':{minIlvl:1740,trade:0,bound:50000,more:12000} } }
+                { id:'belgardin', name:'벨가르딘', size:8, diffs:{ '노말':{minIlvl:1700,trade:0,bound:40000,more:12800}, '하드':{minIlvl:1730,trade:25000,bound:25000,more:16000}, '마스터':{minIlvl:1760,trade:46500,bound:15500,more:19840}, '나이트메어':{minIlvl:1800,trade:75000,bound:0,more:24000} } },
+                { id:'serca', name:'세르카', size:4, diffs:{ '노말':{minIlvl:1700,trade:0,bound:30000,more:9600}, '하드':{minIlvl:1730,trade:10500,bound:31500,more:13440}, '마스터':{minIlvl:1740,trade:25000,bound:25000,more:16000}, '나이트메어':{minIlvl:1790,trade:48000,bound:16000,more:20480} } },
+                { id:'horizon', name:'지평의 성당', size:4, diffs:{ '노말':{minIlvl:1700,trade:0,bound:30000,more:9600}, '하드':{minIlvl:1720,trade:0,bound:40000,more:12800}, '마스터':{minIlvl:1740,trade:0,bound:50000,more:16000} } }
             ];
             const SCHED_RAID_OPTIONS = [
                 { id:'belgardin', name:'벨가르딘', label:'벨가 8인', size:8, diffs:['노말','하드','마스터','나이트메어'] },
@@ -613,10 +630,47 @@
                 { id:'horizon', name:'지평의 성당', label:'지평 4인', size:4, diffs:['노말','하드','마스터'] }
             ];
 
+            // 전직업 31종 인라인 단색 문양 SVG
+            const CLASS_SVG_PATHS = {
+                '디스트로이어': '<path d="M5 6h14v5h-5.5v8.5h-3V11H5V6zm-1.5 1h1v3h-1V7zm16 0h1v3h-1V7z"/>',
+                '워로드': '<path d="M12 3l8 3.2v5.4c0 4.6-3.4 8-8 9.4-4.6-1.4-8-4.8-8-9.4V6.2L12 3zm0 2.5L6.5 7.7v3.8c0 3.2 2.2 5.7 5.5 6.9 3.3-1.2 5.5-3.7 5.5-6.9V7.7L12 5.5zm-1.2 3h2.4l.8 4-2 2.2-2-2.2.8-4z"/>',
+                '버서커': '<path d="M18.8 3.5l1.7 1.7-9.6 9.6 2 2-1.4 1.4-2-2-3.3 3.3-1.7-1.7 3.3-3.3-2-2 1.4-1.4 2 2 9.6-9.6zM5 4l5.5 1.8-2.2 2.2L10 9.7 8.6 11 6.8 9.3 4.6 11.5 5 4z"/>',
+                '홀리나이트': '<path d="M11 3h2v6.5h5v2h-5V21h-2v-9.5H6v-2h5V3zm-6.5 4.5l3.5 1.5-1 1.6L4 9.5l.5-2zm15 0l.5 2-3 1.1-1-1.6 3.5-1.5z"/>',
+                '슬레이어': '<path d="M19.5 3.5L21 5l-9.2 10.2 2.4 2.4-1.4 1.4-2.4-2.4-4.2 3.8-1.6-1.6 3.8-4.2-2.4-2.4 1.4-1.4 2.4 2.4L19.5 3.5z"/>',
+                '발키리': '<path d="M12 2.5l1.2 6.8L19.5 7l-3.8 4.8H19l-5.2 2.6-.8 6.6h-2l-.8-6.6L5 11.8h3.3L4.5 7l6.3 2.3L12 2.5z"/>',
+                '스트라이커': '<path d="M12 3c4.2 0 7.6 3 8.1 7.1l-3.2 1-1.1-3.1-3.8-1.3-3.8 1.3-1.1 3.1-3.2-1C4.4 6 7.8 3 12 3zm-5 9.5h10l-1.5 7h-7L7 12.5zm3 2.2v2.6h4v-2.6h-4z"/>',
+                '브레이커': '<path d="M12 3a9 9 0 100 18 9 9 0 000-18zm0 2.5a6.5 6.5 0 110 13 6.5 6.5 0 010-13zm-3.5 4.2h7v3.4c0 1.4-.9 2.4-2.1 2.7L12 16.5l-1.4-.7a2.8 2.8 0 01-2.1-2.7V9.7zm1.5 1.4v1.8h1.2v-1.8H10zm2.8 0v1.8H14v-1.8h-1.2z"/>',
+                '배틀마스터': '<path d="M12 3c4.4 0 8 3.6 8 8 0 3.3-2 6.2-4.9 7.4L13.6 15a4.5 4.5 0 10-3.2 0l-1.5 3.4A8 8 0 0112 3zm0 5.2l2.4 2.8-2.4 5-2.4-5L12 8.2z"/>',
+                '인파이터': '<path d="M6.5 6.5h4.2l1.3 2 1.3-2h4.2l1.5 5-2.4 7H7.4l-2.4-7 1.5-5zm2.2 3.2l-.7 2.2 1.4 3.6h5.2l1.4-3.6-.7-2.2H8.7z"/>',
+                '기공사': '<path d="M12 3c1.6 2.1 2.5 4 2.5 5.8a2.5 2.5 0 11-5 0C9.5 7 10.4 5.1 12 3zm-7.5 8.5c2.6-.5 4.7.2 6.2 1.8a3.2 3.2 0 01-2.4 4.2c-1.8.2-3.3-1.4-3.8-6zm15 0c-.5 4.6-2 6.2-3.8 6a3.2 3.2 0 01-2.4-4.2c1.5-1.6 3.6-2.3 6.2-1.8zM12 13.5a2.3 2.3 0 110 4.6 2.3 2.3 0 010-4.6z"/>',
+                '창술사': '<path d="M18.2 3.2L20.8 5.8l-1.5 3.4-2-2-10.5 10.5-1.6-1.6L15.7 5.6l-2-2 4.5-.4zM5.2 16.5l2.3 2.3-3.2 2 .9-4.3z"/>',
+                '데빌헌터': '<path d="M4 9.5h11.5l1.5-2h3v3.2h-1.8l-.8 1.5H13l-1.8 6.8H8.4l1.7-6.8H6.5L5.2 14H3.5v-2.6l.5-1.9z"/>',
+                '블래스터': '<path d="M3.5 9h14l3-1.8v9.6l-3-1.8h-4.5l-1.6 4.5H8.5l1.5-4.5H3.5V9zm2 2v2h9v-2h-9z"/>',
+                '호크아이': '<path d="M12 3c4.7 0 8.5 3.8 8.5 8.5S16.7 20 12 20c-1.6 0-3.1-.4-4.4-1.2l1.8-2.3a5.6 5.6 0 10-2.6-4.8h2.5L6.2 16 3 11.7h2.4C5.4 6.9 8.3 3 12 3zm0 4.6l4 3.9-4 3.9-1.4-1.4 1.6-1.5H10v-2h2.2l-1.6-1.5L12 7.6z"/>',
+                '스카우터': '<path d="M12 4.5c4.6 0 8.5 2.9 10 7-1.5 4.1-5.4 7-10 7s-8.5-2.9-10-7c1.5-4.1 5.4-7 10-7zm0 2.5a4.5 4.5 0 100 9 4.5 4.5 0 000-9zm0 2a2.5 2.5 0 110 5 2.5 2.5 0 010-5z"/>',
+                '건슬링어': '<path d="M3.5 8h7.8l1.2-1.8h2.2v2.4H13l-.7 1.2H9.6L8.2 15H6.1l1.2-5.2H4.2L3.5 8zm8.6 3.5H20l-.7 1.8h-2.5l-1.2 5.2h-2.1l1.2-5.2h-2.6v-1.8z"/>',
+                '트레이서': '<path d="M18.5 4.2l1.3 1.3L14.9 10.4l2.8 4.4-2.1 1.3-2.5-3.9-2.2 2.2 3.9 2.5-1.3 2.1-4.4-2.8-2.9 2.9-1.3-1.3 2.9-2.9L5 10.5l2.1-1.3 2.5 3.9 2.2-2.2-3.9-2.5 1.3-2.1 4.4 2.8 4.9-4.9z"/>',
+                '바드': '<path d="M12 3l1.4 2.6c2.6.8 4.6 3.3 4.6 6.3 0 3.7-2.6 6.7-6 7.4V21h-1.8v-1.7c-3.4-.7-6-3.7-6-7.4 0-3 2-5.5 4.6-6.3L12 3zm-1.1 5.2v8.2a4.6 4.6 0 01-2.5-4.1c0-2 1.1-3.5 2.5-4.1zm2.2 0c1.4.6 2.5 2.1 2.5 4.1 0 1.8-1 3.4-2.5 4.1V8.2z"/>',
+                '서머너': '<path d="M12 3l2.2 4.8L19 10l-4.8 2.2L12 17l-2.2-4.8L5 10l4.8-2.2L12 3zm-1 14h2v4h-2v-4z"/>',
+                '아르카나': '<path d="M7 4h10a1.5 1.5 0 011.5 1.5v13A1.5 1.5 0 0117 20H7a1.5 1.5 0 01-1.5-1.5v-13A1.5 1.5 0 017 4zm5 3.6l-3 4.4 3 4.4 3-4.4-3-4.4z"/>',
+                '소서리스': '<path d="M12 2.8l1.6 4.6L18.2 9l-4.6 1.6L12 15.2l-1.6-4.6L5.8 9l4.6-1.6L12 2.8zm-6 13l1.2 1.8 2.3.4-2 1.3.4 2.2-1.9-1.1-1.9 1.1.4-2.2-2-1.3 2.3-.4L6 15.8zm12 0l1.2 1.8 2.3.4-2 1.3.4 2.2-1.9-1.1-1.9 1.1.4-2.2-2-1.3 2.3-.4L18 15.8z"/>',
+                '블레이드': '<path d="M18.5 3.5l1.6 1.6-7.6 10.6-1.6-1.6 7.6-10.6zm-4.6 1.2l1.4 1.4-6.9 9.5-1.4-1.4 6.9-9.5zm-4.2 1.8l1.2 1.2-5.3 7.3L4.4 13.8l5.3-7.3zM7 16.2l3.8 3.8-1.4 1.4L5.6 17.6 7 16.2z"/>',
+                '데모닉': '<path d="M6.2 4c.8 2.2 2.3 3.7 4.3 4.5-.8 1-1.2 2.2-1.2 3.5 0 3.2 2.6 5.8 5.7 6a7.5 7.5 0 01-6.5-1.2C5.2 14.3 4.2 9.4 6.2 4zm11.6 0c2 5.4 1 10.3-2.3 12.8a7.5 7.5 0 01-3.2 1.2c2.5-.8 4.4-3.1 4.4-6 0-1.3-.4-2.5-1.2-3.5 2-.8 3.5-2.3 4.3-4.5zM12 10.5l2 3-2 3-2-3 2-3z"/>',
+                '리퍼': '<path d="M19.5 4.5c-4.5-.8-9.5 1-12.5 5.2l-2.5 9.8 2-.5 1.8-6.4 4.2 1.4-1.2-3.2C13 8.1 16 6.8 19.5 6.8V4.5z"/>',
+                '소울이터': '<path d="M18.2 4.2A8.5 8.5 0 006.8 15.6c2.6 3.5 7.3 4.6 11.1 2.7a6.6 6.6 0 01-8.5-2.3 6.5 6.5 0 011.1-8.4 6.4 6.4 0 017.7-3.4zm-6.5 5.3l1.5 1.5-6.6 8.2-1.6-1.6 6.7-8.1z"/>',
+                '차원술사': '<path d="M12 6.2l1.1 3.1 3.1 1.1-3.1 1.1-1.1 3.1-1.1-3.1-3.1-1.1 3.1-1.1L12 6.2zm8.8 1.5c1.5 2.4-1.2 6.7-6 9.5s-10 3.2-11.6.8c-.9-1.4-.2-3.5 1.5-5.6l1.3 1.4c-1.1 1.2-1.4 2.4-1 3.1.9 1.4 4.9 1.1 8.8-1.2s6.3-5.4 5.4-6.8c-.4-.7-1.6-1-3.2-.8l-.6-1.8c2.6-.3 4.6.2 5.4 1.4z"/>',
+                '도화가': '<path d="M17.2 3.8l3 3-9.5 9.5-4.9 1.9 1.9-4.9 9.5-9.5zm-11.9 14c1.3 0 2.3.8 2.3 1.9 0 1-1.1 1.8-2.9 1.8-1.6 0-2.5-.7-2.5-.7s1.1-.6 1.5-1.5c.3-.8.8-1.5 1.6-1.5z"/>',
+                '기상술사': '<path d="M12 3.2c4.9 0 8.9 3.6 9.4 8.3h-3.6a2.3 2.3 0 00-4.2 0h-3.2a2.3 2.3 0 00-4.2 0H2.6C3.1 6.8 7.1 3.2 12 3.2zm-.9 9.3h1.8v5.8a2.3 2.3 0 01-4.6 0h1.8a.5.5 0 001 0v-5.8z"/>',
+                '환수사': '<path d="M5.5 4.5l4.2 3.2a7.5 7.5 0 014.6 0l4.2-3.2.8 6c0 4.5-3.2 8.2-7.3 9-4.1-.8-7.3-4.5-7.3-9l.8-6zm3.7 7.1a1.2 1.2 0 100 2.4 1.2 1.2 0 000-2.4zm5.6 0a1.2 1.2 0 100 2.4 1.2 1.2 0 000-2.4zM12 14.5l1.3 1.2L12 17l-1.3-1.3L12 14.5z"/>',
+                '가디언나이트': '<path d="M16.5 3.6c1.5.5 2.7 1.7 3 3.2-1.2-.6-2.4-.5-3.4.1 2.2 1.5 3.1 4.2 2.4 6.9-.9 3.4-3.9 5.8-7.5 6-2.8.1-5.3-1.2-6.7-3.4 2.1.4 4-.2 5.2-1.8-2.2-.2-3.9-1.7-4.5-3.8 1.5.6 3.1.4 4.2-.5-2-1.1-3-3.4-2.5-5.7 1.2 1.5 2.9 2.2 4.8 2.1.2-1.8 1.5-3.3 3.3-3.6l-.6 1.5c1-.4 1.7-.4 2.3 0z"/>'
+            };
+
             const getClassEmblemHtml = (job, isRep, sz) => {
-                const b = sz==='sm'?'w-7 h-7 rounded-lg':sz==='xl'?'w-12 h-12 rounded-2xl':'w-9 h-9 rounded-xl';
+                const b = sz==='sm'?'w-7 h-7 rounded-lg':sz==='lg'?'w-11 h-11 rounded-2xl':sz==='xl'?'w-12 h-12 rounded-2xl':'w-9 h-9 rounded-xl';
+                const svgCls = sz==='sm'?'w-4 h-4':sz==='lg'?'w-6 h-6':sz==='xl'?'w-7 h-7':'w-5 h-5';
                 const c = isRep?'bg-[#eaf4f3] text-[#1b6e6d]':'bg-slate-100 text-slate-600';
-                return `<span class="${b} ${c} flex items-center justify-center shrink-0" title="${escapeHtml(job||'')}"><i class="ph-fill ph-shield-star text-base"></i></span>`;
+                const innerPath = CLASS_SVG_PATHS[String(job||'').trim()] || '<path d="M12 3l7.5 4.2v9.6L12 21l-7.5-4.2V7.2L12 3zm0 3.2L7.3 8.8v6.4l4.7 2.6 4.7-2.6V8.8L12 6.2z"/>';
+                return `<span class="${b} ${c} flex items-center justify-center shrink-0" title="${escapeHtml(job||'')}"><svg viewBox="0 0 24 24" class="${svgCls}" fill="currentColor" aria-hidden="true">${innerPath}</svg></span>`;
             };
 
             const state = {
@@ -626,7 +680,7 @@
                 schedFormDiff:'나이트메어', schedFormRaidId:'belgardin',
                 hwSubTab:'mine', hwRaidFilter:'all', hwOnlyRemaining:false,
                 partyHwOnlyRemaining:false, partyHwExpandedOwners:new Set(),
-                hwEditCharId:null, selectedCharId:null, charMobileDetailOpen:false,
+                hwEditCharId:null, hwEditDropdownOpen:false, selectedCharId:null, charMobileDetailOpen:false,
                 isRefreshingAll:false, searchResults:[], searchSelectedNames:new Set(),
                 slotAddSchedId:null, slotAddSlotIdx:null, slotAddSearch:'', slotAddExpandedOwners:new Set(), slotAddExtOpen:false, slotAddExtRole:'딜러', slotAddExtProf:'숙련'
             };
@@ -821,19 +875,125 @@
             };
 
             // ==================== 홈 ====================
+            function getNextWeeklyResetCountdown() {
+                const now = new Date();
+                const next = new Date(now.getFullYear(), now.getMonth(), now.getDate(), 6, 0, 0, 0);
+                let daysAhead = (3 - now.getDay() + 7) % 7;
+                if (daysAhead === 0 && now.getTime() >= next.getTime()) daysAhead = 7;
+                next.setDate(next.getDate() + daysAhead);
+                const diffMs = Math.max(0, next.getTime() - now.getTime());
+                const totalHours = Math.floor(diffMs / 3600000);
+                const days = Math.floor(totalHours / 24);
+                const hours = totalHours % 24;
+                if (days > 0) return `주간 초기화까지 ${days}일 ${hours}시간`;
+                return `주간 초기화까지 ${hours}시간 ${Math.floor((diffMs % 3600000) / 60000)}분`;
+            }
+
+            function getRaidThumbHtml(raidId) {
+                if (raidId === 'belgardin') {
+                    return '<div class="w-10 h-10 rounded-xl bg-gradient-to-br from-slate-800 via-indigo-950 to-slate-900 text-indigo-200 flex items-center justify-center shrink-0 border border-indigo-400/20"><svg viewBox="0 0 40 40" class="w-6 h-6" fill="currentColor"><path d="M20 5l6 7-3 4 7 4-4 13-6 2-6-2-4-13 7-4-3-4 6-7zm0 7l-3 5 3 12 3-12-3-5z" opacity="0.92"/><circle cx="20" cy="18" r="2.2" fill="#93c5fd"/></svg></div>';
+                }
+                if (raidId === 'serca') {
+                    return '<div class="w-10 h-10 rounded-xl bg-gradient-to-br from-stone-900 via-rose-950 to-red-900 text-rose-200 flex items-center justify-center shrink-0 border border-rose-400/20"><svg viewBox="0 0 40 40" class="w-6 h-6" fill="currentColor"><path d="M20 6c5 5 9 10 9 16 0 6-4 11-9 12-5-1-9-6-9-12 0-6 4-11 9-16zm-6 17c2 3 4 4 6 4s4-1 6-4c-2 1-4 1-6 1s-4 0-6-1z" opacity="0.92"/><circle cx="20" cy="18" r="2.3" fill="#fda4af"/></svg></div>';
+                }
+                return '<div class="w-10 h-10 rounded-xl bg-gradient-to-br from-slate-800 via-teal-950 to-emerald-900 text-teal-200 flex items-center justify-center shrink-0 border border-teal-400/20"><svg viewBox="0 0 40 40" class="w-6 h-6" fill="currentColor"><path d="M20 6l11 9-4 17H13L9 15l11-9zm0 6l-5 5 2 10h6l2-10-5-5z" opacity="0.92"/><circle cx="20" cy="19" r="2.2" fill="#5eead4"/></svg></div>';
+            }
+
+            function renderDotMeterHtml(done, total) {
+                if (total <= 0) return '';
+                const maxDots = Math.min(total, 12);
+                const filledDots = total <= 12 ? done : Math.round((done / total) * maxDots);
+                let html = '<div class="flex items-center gap-[3px] shrink-0">';
+                for (let i = 0; i < maxDots; i++) {
+                    html += `<span class="w-2.5 h-2 rounded-[2px] ${i < filledDots ? 'bg-[#4fd1c5]' : 'bg-slate-200'}"></span>`;
+                }
+                return html + '</div>';
+            }
+
             function renderHomeTab() {
-                const now=new Date();
-                if(byId('home-date-title')) byId('home-date-title').textContent=`${now.getMonth()+1}월 ${now.getDate()}일 ${DAYS_FULL[now.getDay()]}`;
-                const myChars=getSortedMembers().filter(isMyMember);
-                let tot=0, done=0, eg=0, tg=0;
-                myChars.forEach(m=>{ const hw=getCharHomework(m); hw.raidsConfig.forEach(c=>{ if(!c.enabled) return; tot++; const g=calcRaidEntryGold(c,hw.boundOnly).net; tg+=g; if(hw.raidsDone[c.id]){done++; eg+=g;} }); });
-                if(byId('home-rem-raid-label')) byId('home-rem-raid-label').textContent=tot-done>0?`${tot-done}개 남음`:'모두 완료';
-                const rc=byId('home-raid-card');
-                if(rc) rc.innerHTML=`<div class="flex items-center justify-between"><h2 class="text-base font-extrabold">주간 레이드 <span class="text-[#5eead4] tabular-nums ml-1">${done}/${tot}</span></h2><button type="button" onclick="window.switchMainTab('homework')" class="text-xs font-bold text-slate-400">전체 보기</button></div><div class="flex items-center justify-between pt-2 border-t border-slate-100 text-xs font-bold"><span class="text-slate-400">획득 골드</span><span class="text-amber-500 tabular-nums">${fmtNum(eg)} / ${fmtNum(tg)} G</span></div>`;
-                const sc=byId('home-schedule-card');
-                if(sc) sc.innerHTML=`<div class="flex items-center justify-between"><h2 class="text-base font-extrabold">이번 주 일정</h2><button type="button" onclick="window.switchMainTab('schedule')" class="text-xs font-bold text-slate-400">일정 보기</button></div><div class="text-xs text-slate-400 font-medium">${(state.roomData?.schedules||[]).length}개의 일정이 등록되어 있습니다.</div>`;
-                const pc=byId('home-party-card');
-                if(pc) pc.innerHTML=`<div class="flex items-center justify-between"><h2 class="text-base font-extrabold">${escapeHtml(state.roomData?.name||'공대방')}</h2><button type="button" onclick="window.setHwSubTab('party'); window.switchMainTab('homework');" class="text-xs font-bold text-[#5eead4]">공대 숙제 보기 →</button></div>`;
+                const now = new Date(), todayKey = toDateKey(now);
+                if (byId('home-date-title')) byId('home-date-title').textContent = `${now.getMonth()+1}월 ${now.getDate()}일 ${DAYS_FULL[now.getDay()]}`;
+                if (byId('home-reset-countdown')) byId('home-reset-countdown').textContent = getNextWeeklyResetCountdown();
+
+                const allMembers = getSortedMembers(), myChars = allMembers.filter(isMyMember), repId = getRepCharId();
+                let tot = 0, done = 0, eg = 0, tg = 0, eTrade = 0, eBound = 0, tTrade = 0, tBound = 0;
+                const raidStats = {};
+                DEFAULT_RAIDS.forEach(r => { raidStats[r.id] = { id: r.id, name: r.name, total: 0, done: 0, remainNames: [] }; });
+
+                myChars.forEach(m => {
+                    const hw = getCharHomework(m);
+                    hw.raidsConfig.forEach(c => {
+                        if (!c.enabled) return;
+                        tot++;
+                        const st = raidStats[c.id]; if (st) st.total++;
+                        const g = calcRaidEntryGold(c, hw.boundOnly);
+                        tg += g.net; tTrade += g.trade; tBound += g.bound;
+                        if (hw.raidsDone[c.id]) {
+                            done++; eg += g.net; eTrade += g.trade; eBound += g.bound;
+                            if (st) st.done++;
+                        } else if (st) {
+                            st.remainNames.push(m.charName);
+                        }
+                    });
+                });
+
+                if (byId('home-rem-raid-label')) byId('home-rem-raid-label').textContent = tot - done > 0 ? `${tot - done}개 남음` : '모두 완료';
+
+                const rc = byId('home-raid-card');
+                if (rc) {
+                    const activeRaids = DEFAULT_RAIDS.map(r => raidStats[r.id]).filter(st => st.total > 0);
+                    const rowsHtml = activeRaids.length ? activeRaids.map(st => {
+                        const rem = Math.max(0, st.total - st.done);
+                        const sub = rem === 0 ? '모두 완료' : rem === 1 ? st.remainNames[0] : `${st.remainNames[0]} 외 ${rem - 1}명`;
+                        return `<button type="button" onclick="window.switchMainTab('homework')" class="w-full flex items-center justify-between gap-3 py-2 px-1 rounded-2xl hover:bg-slate-50/70 transition text-left">
+                            <div class="flex items-center gap-3 min-w-0">${getRaidThumbHtml(st.id)}<div class="min-w-0"><div class="text-sm font-extrabold text-[#262A2D] truncate">${escapeHtml(st.name)}</div><div class="text-xs text-slate-400 font-medium truncate">${escapeHtml(sub)}</div></div></div>
+                            <div class="flex items-center gap-3 shrink-0"><span class="hidden sm:inline-flex">${renderDotMeterHtml(st.done, st.total)}</span><span class="text-xs font-extrabold tabular-nums ${rem === 0 ? 'text-[#5eead4]' : 'text-[#262A2D]'}">${rem === 0 ? '완료' : `${rem}개 남음`} <i class="ph-bold ph-caret-right text-[11px] text-slate-400"></i></span></div>
+                        </button>`;
+                    }).join('') : '<div class="py-6 text-center text-xs font-bold text-slate-400">등록된 주간 레이드가 없습니다.</div>';
+
+                    const dispTrade = eg > 0 ? eTrade : tTrade, dispBound = eg > 0 ? eBound : tBound;
+                    rc.innerHTML = `<div class="space-y-3">
+                        <div class="flex items-center justify-between"><div class="flex items-baseline gap-2"><h2 class="text-base font-extrabold text-[#262A2D]">주간 레이드</h2><span class="text-sm font-extrabold text-[#5eead4] tabular-nums">${done} <span class="text-slate-400 font-bold">/ ${tot}</span></span></div><button type="button" onclick="window.switchMainTab('homework')" class="text-xs font-bold text-slate-400 hover:text-[#5eead4]">캐릭터별 보기 <i class="ph-bold ph-caret-right text-[11px]"></i></button></div>
+                        <div class="divide-y divide-slate-100">${rowsHtml}</div>
+                    </div>
+                    <div class="pt-3 border-t border-slate-100 flex items-center justify-between gap-2">
+                        <div class="flex items-center gap-2 text-xs sm:text-sm font-bold text-slate-500"><i class="ph-fill ph-currency-circle-dollar text-amber-500 text-lg"></i><span>획득 골드</span></div>
+                        <div class="text-right tabular-nums"><div class="text-base sm:text-lg font-extrabold text-[#262A2D]">${fmtNum(eg)} <span class="text-xs font-semibold text-slate-400">/ ${fmtNum(tg)} G</span></div><div class="text-[11px] text-slate-400 font-semibold">유통 ${fmtNum(dispTrade)} · 귀속 ${fmtNum(dispBound)}</div></div>
+                    </div>`;
+                }
+
+                const sc = byId('home-schedule-card');
+                if (sc) {
+                    const weekStart = getResetWeekStart(now);
+                    const allScheds = state.roomData?.schedules || [];
+                    const weekDays = Array.from({ length: 7 }, (_, i) => addDays(weekStart, i));
+                    const stripHtml = weekDays.map(d => {
+                        const dk = toDateKey(d), isToday = dk === todayKey;
+                        const cnt = allScheds.filter(s => s.dateStr === dk).length;
+                        const dots = cnt ? `<div class="flex items-center justify-center gap-0.5 mt-1">${'<span class="w-1.5 h-1.5 rounded-[2px] bg-slate-400"></span>'.repeat(Math.min(cnt, 4))}</div>` : '<div class="h-2 mt-1"></div>';
+                        return `<button type="button" onclick="window.switchMainTab('schedule')" class="flex flex-col items-center py-1 rounded-xl hover:bg-slate-50 transition"><span class="text-[11px] font-bold ${isToday ? 'text-[#5eead4]' : 'text-slate-400'}">${isToday ? '오늘' : DAYS_SHORT[d.getDay()]}</span><span class="mt-1 min-w-[2rem] min-h-[2rem] rounded-xl flex items-center justify-center text-sm font-extrabold tabular-nums ${isToday ? 'bg-[#eaf4f3] text-[#5eead4]' : 'text-[#262A2D]'}">${d.getDate()}</span>${dots}</button>`;
+                    }).join('');
+                    const upcoming = allScheds.filter(s => !s.done).slice(0, 2);
+                    const bottomHtml = upcoming.length
+                        ? `<div class="space-y-2 pt-3 border-t border-slate-100">${upcoming.map(s => `<button type="button" onclick="window.switchMainTab('schedule'); window.openScheduleDetail('${escapeHtml(s.id)}');" class="w-full flex items-center justify-between gap-2 px-3 py-2 rounded-2xl bg-slate-50 border border-slate-100 text-left"><div class="min-w-0"><div class="text-xs font-extrabold text-[#262A2D] truncate">${escapeHtml(s.raidName)} <span class="${getDiffColor(s.diff)}">${escapeHtml(s.diff)}</span></div><div class="text-[11px] text-slate-400 tabular-nums">${escapeHtml(s.dateStr)} ${escapeHtml(s.time)}</div></div><i class="ph-bold ph-caret-right text-xs text-slate-400 shrink-0"></i></button>`).join('')}</div>`
+                        : `<div class="pt-4 border-t border-slate-100 flex items-center justify-between gap-3"><div><div class="text-sm font-extrabold text-[#262A2D]">이번 주 일정이 모두 끝났어요</div><div class="text-xs text-slate-400 font-medium mt-0.5">캘린더에서 다음 주 일정을 확인해 보세요.</div></div><svg viewBox="0 0 84 64" class="w-16 h-12 shrink-0" aria-hidden="true"><rect x="8" y="28" width="68" height="24" rx="10" fill="#f8fafc" stroke="#1e293b" stroke-width="2.5"/><circle cx="42" cy="34" r="14" fill="#d9f99d" stroke="#1e293b" stroke-width="2.5"/><path d="M42 20c-3-7-10-9-14-6 3 4 7 6 12 6m2 0c3-6 9-8 13-5-3 3-6 5-11 5" fill="#4ade80" stroke="#1e293b" stroke-width="2.2" stroke-linejoin="round"/><path d="M35 34c2 2 4 2 5 0m6 0c2 2 4 2 5 0" stroke="#1e293b" stroke-width="2.2" stroke-linecap="round" fill="none"/></svg></div>`;
+                    sc.innerHTML = `<div class="space-y-3"><div class="flex items-center justify-between"><h2 class="text-base font-extrabold text-[#262A2D]">이번 주 일정</h2><button type="button" onclick="window.switchMainTab('schedule')" class="text-xs font-bold text-slate-400 hover:text-[#5eead4]">일정 보기 <i class="ph-bold ph-caret-right text-[11px]"></i></button></div><div class="grid grid-cols-7 gap-1">${stripHtml}</div></div>${bottomHtml}`;
+                }
+
+                const pc = byId('home-party-card');
+                if (pc) {
+                    const gmap = new Map();
+                    let pTot = 0, pDone = 0;
+                    allMembers.forEach(m => {
+                        const hw = getCharHomework(m);
+                        const ok = m.ownerId || 'legacy_local', on = m.ownerName || state.nickname || '모험가';
+                        if (!gmap.has(ok)) gmap.set(ok, { ownerName: on, job: m.job, isRep: m.id === repId, done: 0, tot: 0 });
+                        const g = gmap.get(ok);
+                        hw.raidsConfig.forEach(c => { if (!c.enabled) return; g.tot++; pTot++; if (hw.raidsDone[c.id]) { g.done++; pDone++; } });
+                    });
+                    const ownerChips = Array.from(gmap.values()).map(g => `<button type="button" onclick="window.setHwSubTab('party'); window.switchMainTab('homework');" class="inline-flex items-center gap-2 px-3 py-2 rounded-2xl bg-slate-50 border border-slate-100 hover:border-[#2c7a7b] transition">${getClassEmblemHtml(g.job, g.isRep, 'sm')}<span class="text-xs font-extrabold text-[#262A2D]">${escapeHtml(g.ownerName)}</span><span class="text-xs font-bold text-slate-400 tabular-nums">${g.done}/${g.tot}</span></button>`).join('');
+                    pc.innerHTML = `<div class="flex flex-wrap items-center justify-between gap-2"><div><h2 class="text-base font-extrabold text-[#262A2D]">${escapeHtml(state.roomData?.name || '공대방')}</h2><div class="text-xs text-slate-400 font-semibold mt-0.5">${gmap.size}명 · 공유 ${allMembers.length}캐릭터</div></div><button type="button" onclick="window.setHwSubTab('party'); window.switchMainTab('homework');" class="text-xs font-extrabold text-slate-400 hover:text-[#5eead4] inline-flex items-center gap-1"><span>공대 숙제</span><span class="text-[#5eead4] tabular-nums">${pDone} / ${pTot}</span><i class="ph-bold ph-caret-right text-[11px]"></i></button></div><div class="flex flex-wrap gap-2">${ownerChips || '<span class="text-xs text-slate-400">등록된 공대원 캐릭터가 없습니다.</span>'}</div>`;
+                }
             }
 
             // ==================== 일정 & 참여자 추가 모달 ====================
@@ -849,18 +1009,94 @@
             const syncSchedIds = s => { s.memberIds = ensureScheduleSlots(s).filter(Boolean).map(x=>x.memberId); };
 
             function renderScheduleTab() {
-                const start=addDays(getResetWeekStart(new Date()), state.schedWeekOffset*7);
-                const end=addDays(start,6);
-                if(byId('sched-week-range')) byId('sched-week-range').textContent=`${start.getMonth()+1}월 ${start.getDate()}일 - ${end.getMonth()+1}월 ${end.getDate()}일`;
-                const groupsEl=byId('sched-day-groups'); if(!groupsEl) return;
-                const list=state.roomData?.schedules||[];
-                groupsEl.innerHTML = list.length ? list.map(s=>{
-                    ensureScheduleSlots(s); const filled=s.slots.filter(Boolean).length;
-                    return `<div onclick="window.openScheduleDetail('${escapeHtml(s.id)}')" class="p-4 hover:bg-slate-50/60 cursor-pointer flex items-center justify-between gap-3">
-                        <div><div class="text-sm font-extrabold text-[#262A2D]">${escapeHtml(s.raidName)} <span class="${getDiffColor(s.diff)}">${escapeHtml(s.diff)}</span></div><div class="text-xs text-slate-400 tabular-nums mt-0.5">${escapeHtml(s.dateStr||'')} ${escapeHtml(s.time||'20:00')} · ${escapeHtml(s.title||'')}</div></div>
-                        <span class="px-2.5 py-1 rounded-lg bg-slate-100 text-xs font-extrabold tabular-nums">${filled}/${s.slots.length}</span>
-                    </div>`;
-                }).join('') : '<div class="p-8 text-center text-xs font-bold text-slate-400">등록된 레이드 일정이 없습니다. 우측 상단 + 레이드 등록을 눌러주세요.</div>';
+                const weekDates = Array.from({ length: 7 }, (_, i) => addDays(addDays(getResetWeekStart(new Date()), state.schedWeekOffset * 7), i));
+                const start = weekDates[0], end = weekDates[6];
+                if (byId('sched-week-range')) byId('sched-week-range').textContent = `${start.getMonth() + 1}월 ${start.getDate()}일 - ${end.getMonth() + 1}월 ${end.getDate()}일`;
+
+                ['list', 'week', 'month'].forEach(v => {
+                    const btn = byId(`sched-view-${v}`);
+                    const cont = byId(`sched-${v}-container`);
+                    const active = state.schedView === v;
+                    if (btn) {
+                        btn.className = active
+                            ? 'px-3.5 py-1.5 rounded-lg text-xs font-extrabold bg-white text-[#262A2D] shadow-xs transition'
+                            : 'px-3.5 py-1.5 rounded-lg text-xs font-bold text-slate-600 hover:text-[#262A2D] transition';
+                    }
+                    if (cont) cont.classList.toggle('hidden', !active);
+                });
+
+                const list = state.roomData?.schedules || [];
+                const todayKey = toDateKey(new Date());
+
+                if (state.schedView === 'list') {
+                    const groupsEl = byId('sched-day-groups');
+                    if (groupsEl) {
+                        groupsEl.innerHTML = list.length ? list.map(s => {
+                            ensureScheduleSlots(s);
+                            const filled = s.slots.filter(Boolean).length;
+                            return `<div onclick="window.openScheduleDetail('${escapeHtml(s.id)}')" class="p-4 hover:bg-slate-50/60 cursor-pointer flex items-center justify-between gap-3">
+                                <div><div class="text-sm font-extrabold text-[#262A2D]">${escapeHtml(s.raidName)} <span class="${getDiffColor(s.diff)}">${escapeHtml(s.diff)}</span></div><div class="text-xs text-slate-400 tabular-nums mt-0.5">${escapeHtml(s.dateStr || '')} ${escapeHtml(s.time || '20:00')} · ${escapeHtml(s.title || '')}</div></div>
+                                <span class="px-2.5 py-1 rounded-lg bg-slate-100 text-xs font-extrabold tabular-nums">${filled}/${s.slots.length}</span>
+                            </div>`;
+                        }).join('') : '<div class="p-8 text-center text-xs font-bold text-slate-400">등록된 레이드 일정이 없습니다. 우측 상단 + 레이드 등록을 눌러주세요.</div>';
+                    }
+                } else if (state.schedView === 'week') {
+                    const weekBox = byId('sched-week-container');
+                    if (weekBox) {
+                        weekBox.innerHTML = `<div class="grid grid-cols-7 gap-2 min-w-[660px]">
+                            ${weekDates.map(d => {
+                                const dk = toDateKey(d), isToday = dk === todayKey;
+                                const dayList = list.filter(s => s.dateStr === dk).sort((a, b) => timeToMins(a.time) - timeToMins(b.time));
+                                return `<div class="rounded-2xl border ${isToday ? 'border-[#2c7a7b] bg-[#eaf4f3]/20' : 'border-slate-200 bg-slate-50/50'} p-2.5 flex flex-col min-h-[14rem]">
+                                    <div class="flex items-center justify-between pb-2 mb-2 border-b border-slate-200/70">
+                                        <div>
+                                            <div class="text-[11px] font-extrabold ${isToday ? 'text-[#5eead4]' : 'text-slate-400'}">${DAYS_SHORT[d.getDay()]}요일</div>
+                                            <div class="text-xs font-extrabold text-[#262A2D] tabular-nums">${d.getMonth() + 1}/${d.getDate()}</div>
+                                        </div>
+                                        <button type="button" onclick="window.openSchedulePanel(null, '${dk}')" class="w-6 h-6 rounded-lg hover:bg-white text-slate-400 hover:text-[#5eead4] flex items-center justify-center transition"><i class="ph-bold ph-plus text-xs"></i></button>
+                                    </div>
+                                    <div class="space-y-1.5 flex-1">
+                                        ${dayList.length ? dayList.map(s => {
+                                            ensureScheduleSlots(s);
+                                            const filled = s.slots.filter(Boolean).length;
+                                            return `<button type="button" onclick="window.openScheduleDetail('${escapeHtml(s.id)}')" class="w-full text-left p-2 rounded-xl bg-white border border-slate-200 hover:border-[#2c7a7b] transition ${s.done ? 'opacity-60' : ''}">
+                                                <div class="text-[10px] font-extrabold text-[#5eead4] tabular-nums">${escapeHtml(s.time || '20:00')}</div>
+                                                <div class="text-xs font-extrabold text-[#262A2D] truncate mt-0.5">${escapeHtml(s.raidName)}</div>
+                                                <div class="flex items-center justify-between mt-0.5"><span class="text-[10px] font-bold ${getDiffColor(s.diff)}">${escapeHtml(s.diff)}</span><span class="text-[10px] font-bold text-slate-400 tabular-nums">${filled}/${s.slots.length}</span></div>
+                                            </button>`;
+                                        }).join('') : '<div class="text-[11px] text-slate-400 text-center py-6">-</div>'}
+                                    </div>
+                                </div>`;
+                            }).join('')}
+                        </div>`;
+                    }
+                } else if (state.schedView === 'month') {
+                    const monthBox = byId('sched-month-container');
+                    if (monthBox) {
+                        const year = start.getFullYear(), month = start.getMonth();
+                        const firstDay = new Date(year, month, 1), lastDay = new Date(year, month + 1, 0);
+                        const cells = [];
+                        for (let i = 0; i < firstDay.getDay(); i++) cells.push(null);
+                        for (let day = 1; day <= lastDay.getDate(); day++) cells.push(new Date(year, month, day));
+                        monthBox.innerHTML = `<div class="text-sm font-extrabold text-[#262A2D] mb-3">${year}년 ${month + 1}월</div>
+                            <div class="grid grid-cols-7 gap-1 text-center text-[11px] font-extrabold text-slate-400 pb-2">${DAYS_SHORT.map(d => `<div>${d}</div>`).join('')}</div>
+                            <div class="grid grid-cols-7 gap-1.5">
+                                ${cells.map(d => {
+                                    if (!d) return '<div class="min-h-[4.5rem] rounded-xl bg-slate-50/40"></div>';
+                                    const dk = toDateKey(d), isToday = dk === todayKey;
+                                    const dayList = list.filter(s => s.dateStr === dk).sort((a, b) => timeToMins(a.time) - timeToMins(b.time));
+                                    return `<div onclick="window.openSchedulePanel(null, '${dk}')" class="min-h-[4.5rem] p-1.5 rounded-xl border cursor-pointer transition ${isToday ? 'border-[#2c7a7b] bg-[#eaf4f3]/25' : 'border-slate-100 bg-white hover:border-slate-300'}">
+                                        <div class="text-[11px] font-extrabold tabular-nums mb-1 ${isToday ? 'text-[#5eead4]' : 'text-slate-400'}">${d.getDate()}</div>
+                                        <div class="space-y-1">
+                                            ${dayList.slice(0, 2).map(s => `<div onclick="event.stopPropagation(); window.openScheduleDetail('${escapeHtml(s.id)}')" class="px-1.5 py-0.5 rounded-md bg-[#eaf4f3] text-[#5eead4] text-[10px] font-extrabold truncate">${escapeHtml(s.time)} ${escapeHtml(s.raidName)}</div>`).join('')}
+                                            ${dayList.length > 2 ? `<div class="text-[10px] font-bold text-slate-400 px-1">+${dayList.length - 2}개</div>` : ''}
+                                        </div>
+                                    </div>`;
+                                }).join('')}
+                            </div>`;
+                    }
+                }
+
                 if (state.schedDetailId) renderSchedDetailPanel();
             }
 
@@ -899,10 +1135,23 @@
                 const body=byId('sched-detail-body'); if(!body) return;
                 const s=(state.roomData?.schedules||[]).find(x=>x.id===state.schedDetailId); if(!s) return;
                 const slots=ensureScheduleSlots(s), members=getSortedMembers(), mmap=new Map(members.map(m=>[m.id,m]));
+                const repId=getRepCharId();
                 const slotHtml = slots.map((e,idx)=>{
                     if(!e) return `<div class="flex items-center justify-between px-3 py-2.5 rounded-2xl border border-dashed border-slate-200 bg-slate-50/50"><span class="text-xs font-bold text-slate-400">${isSupSlot(idx)?'폿 빈자리':'딜 빈자리'}</span><button type="button" onclick="window.addMemberToSlot('${escapeHtml(s.id)}',${idx})" class="text-xs font-extrabold text-[#5eead4]">추가</button></div>`;
                     const m=mmap.get(e.memberId), name=m?m.charName:(e.name||'외부');
-                    return `<div class="flex items-center justify-between px-3 py-2 rounded-2xl border border-slate-200 bg-white"><span class="text-xs font-extrabold text-[#262A2D] truncate">${escapeHtml(name)}</span><button type="button" onclick="window.removeSlotMember('${escapeHtml(s.id)}',${idx})" class="text-rose-400 text-xs font-bold">✕</button></div>`;
+                    const cp=m?getEffectiveCombatPower(m):'';
+                    const emblem=m?getClassEmblemHtml(m.job,m.id===repId,'sm'):`<span class="w-7 h-7 rounded-lg bg-slate-100 text-slate-500 text-[10px] font-extrabold flex items-center justify-center shrink-0">${e.role==='서폿'?'폿':'딜'}</span>`;
+                    const subInfo=m?`Lv.${fmtNum(m.ilvl)}${cp?` · <span class="text-[#5eead4] font-bold">${escapeHtml(cp)}</span>`:''}`:(e.role||'딜러');
+                    return `<div class="flex items-center justify-between gap-2 px-2.5 py-2 rounded-2xl border border-slate-200 bg-white">
+                        <div class="flex items-center gap-2 min-w-0">
+                            ${emblem}
+                            <div class="min-w-0">
+                                <div class="text-xs font-extrabold text-[#262A2D] truncate">${escapeHtml(name)}</div>
+                                <div class="text-[10px] font-semibold text-slate-400 tabular-nums truncate">${subInfo}</div>
+                            </div>
+                        </div>
+                        <button type="button" onclick="window.removeSlotMember('${escapeHtml(s.id)}',${idx})" class="text-rose-400 text-xs font-bold shrink-0 px-1">✕</button>
+                    </div>`;
                 }).join('');
                 const cmts=(s.comments||[]).map(c=>`<div class="px-3 py-2 rounded-xl bg-slate-50 text-xs"><strong class="text-[#5eead4]">${escapeHtml(c.author)}</strong> ${escapeHtml(c.text)}</div>`).join('')||'<div class="text-xs text-slate-400">댓글 없음</div>';
                 body.innerHTML=`
@@ -995,15 +1244,66 @@
             }
 
             function renderHomeworkTab() {
-                if (state.hwSubTab==='party') { renderPartyHomeworkPanel(); return; }
-                const members=getSortedMembers().filter(isMyMember), repId=getRepCharId();
-                let tot=0, done=0, tg=0, eg=0;
-                members.forEach(m=>{ const hw=getCharHomework(m); hw.raidsConfig.forEach(c=>{ if(!c.enabled) return; tot++; const g=calcRaidEntryGold(c,hw.boundOnly).net; tg+=g; if(hw.raidsDone[c.id]){done++;eg+=g;} }); });
-                if(byId('hw-summary-grid')) byId('hw-summary-grid').innerHTML=`<div class="bg-white border border-slate-200 rounded-2xl p-4"><div class="text-xs text-slate-400 font-bold">레이드 진행도</div><div class="text-xl font-extrabold tabular-nums mt-1">${done} / ${tot}</div></div><div class="bg-white border border-slate-200 rounded-2xl p-4"><div class="text-xs text-slate-400 font-bold">주간 골드</div><div class="text-xl font-extrabold text-amber-500 tabular-nums mt-1">${fmtNum(eg)} / ${fmtNum(tg)}</div></div>`;
-                if(byId('hw-group-count')) byId('hw-group-count').textContent=`${members.length}명`;
-                if(byId('hw-group-progress')) byId('hw-group-progress').textContent=`레이드 ${done}/${tot}`;
-                const grid=byId('hw-card-grid'); if(!grid) return;
-                grid.innerHTML=members.length?members.map(m=>renderCharHwCard(m,repId,state.hwOnlyRemaining)).join(''):'<div class="col-span-full bg-white border border-dashed border-slate-300 rounded-2xl p-10 text-center text-xs text-slate-400 font-bold">등록된 캐릭터가 없습니다.</div>';
+                if (state.hwSubTab === 'party') { renderPartyHomeworkPanel(); return; }
+                const members = getSortedMembers().filter(isMyMember), repId = getRepCharId();
+                let tot = 0, done = 0, tg = 0, eg = 0, sumTrade = 0, sumBound = 0, sumMore = 0;
+                const charBlockGroups = [];
+
+                members.forEach(m => {
+                    const hw = getCharHomework(m);
+                    const en = hw.raidsConfig.filter(c => c.enabled);
+                    const blocks = [];
+                    en.forEach(c => {
+                        tot++;
+                        const g = calcRaidEntryGold(c, hw.boundOnly);
+                        tg += g.net;
+                        const isDone = Boolean(hw.raidsDone[c.id]);
+                        if (isDone) {
+                            done++;
+                            eg += g.net;
+                            sumTrade += g.trade;
+                            sumBound += g.bound;
+                            sumMore += g.more;
+                        }
+                        blocks.push(isDone);
+                    });
+                    if (blocks.length) charBlockGroups.push(blocks);
+                });
+
+                const remain = Math.max(0, tot - done);
+                const blocksHtml = charBlockGroups.length
+                    ? charBlockGroups.map(grp => `<div class="inline-flex items-center gap-[3px] mr-1.5 mb-1">${grp.map(isDone => `<span class="w-4 h-3 rounded-[3px] ${isDone ? 'bg-[#4fd1c5]' : 'bg-slate-200'}"></span>`).join('')}</div>`).join('')
+                    : '<span class="text-xs text-slate-400 font-semibold">설정된 레이드가 없습니다.</span>';
+
+                if (byId('hw-summary-grid')) {
+                    byId('hw-summary-grid').innerHTML = `
+                        <div class="bg-white border border-slate-200 rounded-2xl overflow-hidden grid grid-cols-1 md:grid-cols-12">
+                            <div class="md:col-span-7 p-4 sm:p-5 space-y-3 border-b md:border-b-0 md:border-r border-slate-100">
+                                <div class="flex items-center justify-between gap-2">
+                                    <div class="flex items-baseline gap-2">
+                                        <span class="text-xs sm:text-sm font-extrabold text-slate-400">레이드</span>
+                                        <span class="text-2xl sm:text-3xl font-extrabold text-[#262A2D] tabular-nums">${done} <span class="text-base sm:text-lg text-slate-400 font-bold">/ ${tot}</span></span>
+                                    </div>
+                                    <span class="text-xs sm:text-sm font-extrabold text-slate-400 tabular-nums">${remain}개 남음</span>
+                                </div>
+                                <div class="flex flex-wrap items-center pt-0.5">${blocksHtml}</div>
+                            </div>
+                            <div class="md:col-span-5 p-4 sm:p-5 flex flex-col justify-center space-y-2">
+                                <div class="flex items-baseline gap-2">
+                                    <span class="text-xs sm:text-sm font-extrabold text-slate-400">골드</span>
+                                    <span class="text-2xl sm:text-3xl font-extrabold text-[#262A2D] tabular-nums">${fmtNum(eg)} <span class="text-sm sm:text-base text-slate-400 font-bold">/ ${fmtNum(tg)}</span></span>
+                                </div>
+                                <div class="text-xs font-semibold text-slate-400 tabular-nums">
+                                    유통 ${fmtNum(sumTrade)} · 귀속 ${fmtNum(sumBound)}${sumMore > 0 ? ` · 더보기 -${fmtNum(sumMore)}` : ''}
+                                </div>
+                            </div>
+                        </div>`;
+                }
+
+                if (byId('hw-group-count')) byId('hw-group-count').textContent = `${members.length}명`;
+                if (byId('hw-group-progress')) byId('hw-group-progress').textContent = `레이드 ${done}/${tot}`;
+                const grid = byId('hw-card-grid'); if (!grid) return;
+                grid.innerHTML = members.length ? members.map(m => renderCharHwCard(m, repId, state.hwOnlyRemaining)).join('') : '<div class="col-span-full bg-white border border-dashed border-slate-300 rounded-2xl p-10 text-center text-xs text-slate-400 font-bold">등록된 캐릭터가 없습니다.</div>';
             }
 
             function renderPartyHomeworkPanel() {
@@ -1038,43 +1338,266 @@
             }
 
             window.openHwEditModal = cid => {
-                const ms=getSortedMembers(); if(!ms.length) return;
-                state.hwEditCharId=cid&&ms.some(x=>x.id===cid)?cid:ms[0].id;
-                const m=byId('modal-hw-edit'); m.classList.remove('hidden'); m.classList.add('flex');
-                const ch=ms.find(x=>x.id===state.hwEditCharId);
-                byId('hw-edit-emblem').innerHTML=getClassEmblemHtml(ch.job,ch.id===getRepCharId(),'md');
-                byId('hw-edit-name').textContent=ch.charName;
-                byId('hw-edit-meta').textContent=`${fmtNum(ch.ilvl)} · ${getEffectiveCombatPower(ch)||'-'}`;
-                const hw=getCharHomework(ch);
-                byId('hw-edit-body').innerHTML=hw.raidsConfig.map(c=>{
-                    const def=DEFAULT_RAIDS.find(r=>r.id===c.id);
-                    return `<div class="p-3 rounded-2xl border border-slate-200 flex items-center justify-between"><span class="text-xs font-extrabold">${escapeHtml(def?.name||c.id)} (${escapeHtml(c.diff)})</span><label class="kloa-switch ${c.enabled?'active':''}"><input type="checkbox" ${c.enabled?'checked':''} onchange="window.toggleHwRaidEnabled('${escapeHtml(ch.id)}','${c.id}')"><span class="kloa-switch-thumb"></span></label></div>`;
-                }).join('');
+                const ms = getSortedMembers().filter(isMyMember);
+                if (!ms.length) return;
+                state.hwEditCharId = cid && ms.some(x => x.id === cid) ? cid : ms[0].id;
+                state.hwEditDropdownOpen = false;
+                const m = byId('modal-hw-edit');
+                const card = byId('hw-edit-card');
+                m.classList.remove('hidden');
+                if (card) {
+                    card.style.left = '';
+                    card.style.top = '';
+                }
+                renderHwEditModal();
             };
-            window.closeHwEditModal = () => { const m=byId('modal-hw-edit'); m.classList.add('hidden'); m.classList.remove('flex'); renderHomeworkTab(); };
-            window.toggleHwRaidEnabled = (cid, rid) => { const m=(state.roomData?.members||[]).find(x=>x.id===cid); if(!m) return; const hw=getCharHomework(m); const c=hw.raidsConfig.find(x=>x.id===rid); if(c) c.enabled=!c.enabled; saveCurrentRoom(); syncHomeworkToCloud(cid,hw); window.openHwEditModal(cid); };
+
+            window.closeHwEditModal = () => {
+                state.hwEditDropdownOpen = false;
+                const m = byId('modal-hw-edit');
+                m.classList.add('hidden');
+                renderHomeworkTab();
+            };
+
+            window.toggleHwEditCharDropdown = () => {
+                state.hwEditDropdownOpen = !state.hwEditDropdownOpen;
+                const dd = byId('hw-edit-char-dropdown'), caret = byId('hw-edit-caret');
+                if (dd) dd.classList.toggle('hidden', !state.hwEditDropdownOpen);
+                if (caret) caret.style.transform = state.hwEditDropdownOpen ? 'rotate(180deg)' : '';
+            };
+
+            window.selectHwEditChar = cid => {
+                state.hwEditCharId = cid;
+                state.hwEditDropdownOpen = false;
+                renderHwEditModal();
+            };
+
+            window.stepHwEditChar = delta => {
+                const ms = getSortedMembers().filter(isMyMember);
+                if (ms.length < 2) return;
+                const idx = ms.findIndex(x => x.id === state.hwEditCharId);
+                state.hwEditCharId = ms[(idx + delta + ms.length) % ms.length].id;
+                state.hwEditDropdownOpen = false;
+                renderHwEditModal();
+            };
+
+            function renderHwEditModal() {
+                const ms = getSortedMembers().filter(isMyMember);
+                if (!ms.length) return;
+                const repId = getRepCharId();
+                const ch = ms.find(x => x.id === state.hwEditCharId) || ms[0];
+                const isRep = ch.id === repId;
+                const hw = getCharHomework(ch);
+                const cp = getEffectiveCombatPower(ch);
+
+                byId('hw-edit-emblem').innerHTML = getClassEmblemHtml(ch.job, isRep, 'md');
+                byId('hw-edit-name').textContent = ch.charName;
+                byId('hw-edit-rep-badge').classList.toggle('hidden', !isRep);
+                byId('hw-edit-meta').textContent = `${fmtNum(ch.ilvl)} · ${cp || '-'}`;
+
+                const dd = byId('hw-edit-char-dropdown'), caret = byId('hw-edit-caret');
+                if (dd) {
+                    dd.innerHTML = ms.map(c => {
+                        const sel = c.id === ch.id;
+                        return `<button type="button" onclick="window.selectHwEditChar('${escapeHtml(c.id)}')" class="w-full flex items-center gap-2.5 px-2.5 py-2 rounded-xl text-left transition ${sel ? 'bg-[#eaf4f3] text-[#f1f5f9]' : 'hover:bg-slate-50 text-slate-300'}">
+                            ${getClassEmblemHtml(c.job, c.id === repId, 'sm')}
+                            <span class="text-xs font-extrabold truncate">${escapeHtml(c.charName)}</span>
+                            <span class="text-[11px] font-semibold text-slate-400 tabular-nums ml-auto shrink-0">${fmtNum(c.ilvl)}</span>
+                        </button>`;
+                    }).join('');
+                    dd.classList.toggle('hidden', !state.hwEditDropdownOpen);
+                }
+                if (caret) caret.style.transform = state.hwEditDropdownOpen ? 'rotate(180deg)' : '';
+
+                const goldCount = hw.raidsConfig.filter(c => c.enabled && c.gold).length;
+                let sumGold = 0;
+                hw.raidsConfig.forEach(c => { if (c.enabled) sumGold += calcRaidEntryGold(c, hw.boundOnly).net; });
+
+                byId('hw-edit-body').innerHTML = `
+                    <div class="space-y-3">
+                        <div class="flex items-center justify-between gap-2">
+                            <div>
+                                <div class="text-xs sm:text-sm font-extrabold text-[#262A2D]">골드 받는 레이드 <span class="${goldCount > 2 ? 'text-rose-500' : 'text-[#5eead4]'} tabular-nums">${goldCount} / 2</span></div>
+                                <div class="text-[11px] text-slate-400 font-medium mt-0.5">캐릭터마다 2개까지 받습니다</div>
+                            </div>
+                            <span class="text-base font-extrabold text-amber-500 tabular-nums">${fmtNum(sumGold)} G</span>
+                        </div>
+                        <div class="flex items-center justify-between gap-3 py-1">
+                            <div>
+                                <div class="text-xs sm:text-sm font-extrabold text-[#262A2D]">귀속 골드로만 받기</div>
+                                <div class="text-[11px] text-slate-400 font-medium mt-0.5">골드 캐릭터 6명에 들지 않은 캐릭터일 때 켭니다</div>
+                            </div>
+                            <label class="kloa-switch ${hw.boundOnly ? 'active' : ''}">
+                                <input type="checkbox" ${hw.boundOnly ? 'checked' : ''} onchange="window.toggleHwBoundOnly('${escapeHtml(ch.id)}')">
+                                <span class="kloa-switch-thumb"></span>
+                            </label>
+                        </div>
+                        <div class="flex items-center gap-2 pt-0.5">
+                            <span class="text-xs font-bold text-slate-400 mr-1">추천으로 채우기</span>
+                            <button type="button" onclick="window.applyHwRecommend('${escapeHtml(ch.id)}','trade')" class="px-3 py-1.5 rounded-xl bg-white border border-slate-200 hover:border-[#2c7a7b] text-xs font-extrabold transition">유통 골드</button>
+                            <button type="button" onclick="window.applyHwRecommend('${escapeHtml(ch.id)}','total')" class="px-3 py-1.5 rounded-xl bg-white border border-slate-200 hover:border-[#2c7a7b] text-xs font-extrabold transition">전체 골드</button>
+                        </div>
+                    </div>
+                    <div class="divide-y divide-slate-100 border-t border-slate-100">
+                        ${hw.raidsConfig.map((c, idx) => {
+                            const def = DEFAULT_RAIDS.find(r => r.id === c.id);
+                            const validDiffs = HW_DIFF_ORDER.filter(d => Boolean(def?.diffs?.[d]));
+                            const dInfo = def?.diffs?.[c.diff] || def?.diffs?.[validDiffs[0]] || { trade: 0, bound: 0, more: 0 };
+                            const topGold = dInfo.trade + dInfo.bound;
+                            return `<div class="py-3.5 space-y-2.5">
+                                <div class="flex items-center justify-between gap-2">
+                                    <button type="button" onclick="window.toggleHwRaidEnabled('${escapeHtml(ch.id)}','${c.id}')" class="flex items-center gap-2.5 text-left">
+                                        <span class="w-5 h-5 rounded-md flex items-center justify-center ${c.enabled ? 'bg-[#2c7a7b] text-white' : 'bg-white border border-slate-300'}">${c.enabled ? '<i class="ph-bold ph-check text-xs"></i>' : ''}</span>
+                                        <span class="text-sm font-extrabold ${c.enabled ? 'text-[#262A2D]' : 'text-slate-400'}">${escapeHtml(def?.name || c.id)}</span>
+                                    </button>
+                                    ${c.enabled ? `<div class="flex items-center gap-1">
+                                        <button type="button" onclick="window.moveHwRaidOrder('${escapeHtml(ch.id)}','${c.id}',-1)" ${idx === 0 ? 'disabled' : ''} class="w-6 h-6 rounded-lg hover:bg-slate-100 disabled:opacity-30 text-slate-400 flex items-center justify-center"><i class="ph-bold ph-arrow-up text-xs"></i></button>
+                                        <button type="button" onclick="window.moveHwRaidOrder('${escapeHtml(ch.id)}','${c.id}',1)" ${idx === hw.raidsConfig.length - 1 ? 'disabled' : ''} class="w-6 h-6 rounded-lg hover:bg-slate-100 disabled:opacity-30 text-slate-400 flex items-center justify-center"><i class="ph-bold ph-arrow-down text-xs"></i></button>
+                                    </div>` : `<span class="text-xs font-bold text-slate-400 tabular-nums">${escapeHtml(c.diff)} ${fmtNum(topGold)} G</span>`}
+                                </div>
+                                ${c.enabled ? `
+                                    <div class="grid ${validDiffs.length === 3 ? 'grid-cols-3' : 'grid-cols-4'} gap-1 p-1 rounded-xl bg-slate-100">
+                                        ${validDiffs.map(d => `<button type="button" onclick="window.setHwRaidDiff('${escapeHtml(ch.id)}','${c.id}','${d}')" class="py-1.5 rounded-lg text-xs font-extrabold transition ${c.diff === d ? 'bg-white text-[#262A2D] shadow-xs border border-slate-200' : 'text-slate-400 hover:text-[#262A2D]'}">${d}</button>`).join('')}
+                                    </div>
+                                    <div class="flex flex-wrap items-center gap-4 pt-0.5">
+                                        <div class="flex items-center gap-2">
+                                            <label class="kloa-switch ${c.gold ? 'active' : ''}">
+                                                <input type="checkbox" ${c.gold ? 'checked' : ''} onchange="window.toggleHwRaidGold('${escapeHtml(ch.id)}','${c.id}')">
+                                                <span class="kloa-switch-thumb"></span>
+                                            </label>
+                                            <span class="text-xs font-extrabold tabular-nums">골드 ${hw.boundOnly ? `귀속 ${fmtNum(topGold)}` : `${fmtNum(dInfo.trade)}${dInfo.bound ? ` <span class="text-slate-400 font-semibold">귀속 ${fmtNum(dInfo.bound)}</span>` : ''}`}</span>
+                                        </div>
+                                        <div class="flex items-center gap-2">
+                                            <label class="kloa-switch ${c.more ? 'amber-active' : ''}">
+                                                <input type="checkbox" ${c.more ? 'checked' : ''} onchange="window.toggleHwRaidMore('${escapeHtml(ch.id)}','${c.id}')">
+                                                <span class="kloa-switch-thumb"></span>
+                                            </label>
+                                            <span class="text-xs tabular-nums ${c.more ? 'font-extrabold text-amber-400' : 'font-bold text-slate-400'}">더보기 -${fmtNum(dInfo.more)}</span>
+                                        </div>
+                                    </div>
+                                ` : ''}
+                            </div>`;
+                        }).join('')}
+                    </div>`;
+            }
+
+            window.toggleHwBoundOnly = cid => { const m = (state.roomData?.members || []).find(x => x.id === cid); if (!m) return; const hw = getCharHomework(m); hw.boundOnly = !hw.boundOnly; saveCurrentRoom(); syncHomeworkToCloud(cid, hw); renderHwEditModal(); renderHomeworkTab(); };
+            window.applyHwRecommend = (cid, mode) => {
+                const m = (state.roomData?.members || []).find(x => x.id === cid); if (!m) return;
+                const hw = getCharHomework(m);
+                const scored = DEFAULT_RAIDS.map(r => {
+                    const diff = getRecommendedDiff(r, m.ilvl), info = r.diffs[diff];
+                    return { id: r.id, diff, score: mode === 'trade' ? info.trade : (info.trade + info.bound) };
+                }).sort((a, b) => b.score - a.score);
+                hw.raidsConfig = scored.map((item, idx) => ({ id: item.id, enabled: idx < 2, diff: item.diff, gold: idx < 2, more: false }));
+                saveCurrentRoom(); syncHomeworkToCloud(cid, hw); renderHwEditModal(); renderHomeworkTab();
+            };
+            window.toggleHwRaidEnabled = (cid, rid) => { const m = (state.roomData?.members || []).find(x => x.id === cid); if (!m) return; const hw = getCharHomework(m); const c = hw.raidsConfig.find(x => x.id === rid); if (!c) return; c.enabled = !c.enabled; if (!c.enabled) c.gold = false; saveCurrentRoom(); syncHomeworkToCloud(cid, hw); renderHwEditModal(); renderHomeworkTab(); };
+            window.moveHwRaidOrder = (cid, rid, dir) => { const m = (state.roomData?.members || []).find(x => x.id === cid); if (!m) return; const hw = getCharHomework(m); const idx = hw.raidsConfig.findIndex(x => x.id === rid), next = idx + dir; if (idx < 0 || next < 0 || next >= hw.raidsConfig.length) return; const [moved] = hw.raidsConfig.splice(idx, 1); hw.raidsConfig.splice(next, 0, moved); saveCurrentRoom(); syncHomeworkToCloud(cid, hw); renderHwEditModal(); renderHomeworkTab(); };
+            window.setHwRaidDiff = (cid, rid, diff) => { const m = (state.roomData?.members || []).find(x => x.id === cid); if (!m) return; const hw = getCharHomework(m); const c = hw.raidsConfig.find(x => x.id === rid); if (!c) return; c.diff = diff; saveCurrentRoom(); syncHomeworkToCloud(cid, hw); renderHwEditModal(); renderHomeworkTab(); };
+            window.toggleHwRaidGold = (cid, rid) => {
+                const m = (state.roomData?.members || []).find(x => x.id === cid); if (!m) return;
+                const hw = getCharHomework(m); const c = hw.raidsConfig.find(x => x.id === rid); if (!c) return;
+                if (!c.gold && hw.raidsConfig.filter(x => x.enabled && x.gold).length >= 2) { showToast('캐릭터당 골드 받는 레이드는 최대 2개까지 설정할 수 있습니다.', 'warn'); renderHwEditModal(); return; }
+                c.gold = !c.gold; if (c.gold) c.enabled = true;
+                saveCurrentRoom(); syncHomeworkToCloud(cid, hw); renderHwEditModal(); renderHomeworkTab();
+            };
+            window.toggleHwRaidMore = (cid, rid) => { const m = (state.roomData?.members || []).find(x => x.id === cid); if (!m) return; const hw = getCharHomework(m); const c = hw.raidsConfig.find(x => x.id === rid); if (!c) return; c.more = !c.more; saveCurrentRoom(); syncHomeworkToCloud(cid, hw); renderHwEditModal(); renderHomeworkTab(); };
 
             // ==================== 캐릭터 탭 & Open API ====================
             const getSavedApiKey = () => (localStorage.getItem(LS_API_KEY)||'').trim();
-            async function fetchLostArkApi(ep) {
-                const k=getSavedApiKey(); if(!k) throw new Error('NO_API_KEY');
+            const sanitizeApiKey = raw => String(raw||'').replace(/^bearer\s+/i,'').replace(/\s+/g,'').trim();
+            async function fetchLostArkApi(ep, retry) {
+                const k=sanitizeApiKey(getSavedApiKey()); if(!k) throw new Error('NO_API_KEY');
                 const r=await fetch(`https://developer-lostark.game.onstove.com${ep}`, { headers:{ accept:'application/json', authorization:`bearer ${k}` } });
-                if(!r.ok) throw new Error('HTTP_'+r.status); return r.json();
+                if(r.status===429 && (retry||0)<2){ await new Promise(res=>setTimeout(res, 600*((retry||0)+1))); return fetchLostArkApi(ep,(retry||0)+1); }
+                if(r.status===401) throw new Error('UNAUTHORIZED');
+                if(!r.ok) throw new Error('HTTP_'+r.status);
+                return r.json();
             }
             async function fetchCharacterProfile(name) {
-                const d=await fetchLostArkApi(`/armories/characters/${encodeURIComponent(name)}/profiles`);
+                const d=await fetchLostArkApi(`/armories/characters/${encodeURIComponent(name)}/profiles`, 0);
                 return d ? { charName:d.CharacterName||name, server:d.ServerName||'', job:d.CharacterClassName||'', ilvl:d.ItemAvgLevel||d.ItemMaxLevel||'0', combatPower:d.CombatPower||'' } : null;
             }
 
             function renderCharactersTab() {
-                const box=byId('char-list-container'), members=getSortedMembers().filter(isMyMember), repId=getRepCharId(); if(!box) return;
-                if(!members.length){ box.innerHTML='<div class="p-10 text-center text-xs font-bold text-slate-400">등록된 캐릭터가 없습니다. 상단 + 캐릭터 등록 버튼을 눌러주세요.</div>'; return; }
-                box.innerHTML=members.map(m=>`<div onclick="window.selectCharacter('${escapeHtml(m.id)}')" class="px-4 py-3 flex items-center justify-between border-b border-slate-100 cursor-pointer hover:bg-slate-50/70"><div class="flex items-center gap-2.5 min-w-0">${getClassEmblemHtml(m.job,m.id===repId,'md')}<div class="min-w-0"><div class="text-sm font-extrabold truncate">${escapeHtml(m.charName)}</div><div class="text-[11px] text-slate-400">${escapeHtml(m.server)} · ${escapeHtml(m.job)}</div></div></div><div class="text-right tabular-nums"><div class="text-xs font-extrabold">${fmtNum(m.ilvl)}</div><div class="text-[11px] text-[#5eead4] font-bold">${getEffectiveCombatPower(m)||'-'}</div></div></div>`).join('');
+                const box=byId('char-list-container');
+                const detailPanel=byId('char-detail-panel');
+                const detailBackdrop=byId('char-detail-backdrop');
+                if(!box) return;
+                const members=getSortedMembers().filter(isMyMember), repId=getRepCharId();
+                if(!members.length){
+                    state.selectedCharId=null; state.charMobileDetailOpen=false;
+                    box.innerHTML='<div class="p-10 text-center text-xs font-bold text-slate-400">등록된 캐릭터가 없습니다. 상단 + 캐릭터 등록 버튼을 눌러주세요.</div>';
+                    if(detailPanel){ detailPanel.classList.add('hidden'); detailPanel.classList.remove('flex','lg:flex'); }
+                    if(detailBackdrop) detailBackdrop.classList.add('hidden');
+                    return;
+                }
+                if(!state.selectedCharId || !members.some(x=>x.id===state.selectedCharId)) state.selectedCharId=repId||members[0].id;
+                box.innerHTML=members.map(m=>{
+                    const isSel=m.id===state.selectedCharId, isRep=m.id===repId;
+                    return `<div onclick="window.selectCharacter('${escapeHtml(m.id)}')" class="px-4 py-3 flex items-center justify-between border-b border-slate-100 border-l-2 cursor-pointer transition ${isSel?'bg-[#eaf4f3]/65 border-l-[#2c7a7b]':'border-l-transparent hover:bg-slate-50/70'}">
+                        <div class="flex items-center gap-2.5 min-w-0">${getClassEmblemHtml(m.job,isRep,'md')}<div class="min-w-0"><div class="flex items-center gap-1.5"><span class="text-sm font-extrabold truncate">${escapeHtml(m.charName)}</span>${isRep?'<span class="px-1.5 py-0.5 rounded-md bg-[#eaf4f3] text-[#5eead4] text-[10px] font-extrabold shrink-0">대표</span>':''}</div><div class="text-[11px] text-slate-400">${escapeHtml(m.server)} · ${escapeHtml(m.job)}</div></div></div>
+                        <div class="text-right tabular-nums shrink-0"><div class="text-xs font-extrabold">${fmtNum(m.ilvl)}</div><div class="text-[11px] text-[#5eead4] font-bold">${getEffectiveCombatPower(m)||'-'}</div></div>
+                    </div>`;
+                }).join('');
+
+                if(detailPanel){
+                    detailPanel.classList.add('lg:flex');
+                    if(state.charMobileDetailOpen){ detailPanel.classList.remove('hidden'); detailPanel.classList.add('flex'); }
+                    else { detailPanel.classList.add('hidden'); detailPanel.classList.remove('flex'); }
+                }
+                if(detailBackdrop) detailBackdrop.classList.toggle('hidden', !state.charMobileDetailOpen);
+
                 const sel=members.find(x=>x.id===state.selectedCharId)||members[0];
-                if(byId('char-detail-body')) byId('char-detail-body').innerHTML=`<div class="flex items-center gap-3">${getClassEmblemHtml(sel.job,sel.id===repId,'xl')}<div><div class="text-lg font-extrabold">${escapeHtml(sel.charName)}</div><div class="text-xs text-slate-400">${escapeHtml(sel.server)} · ${escapeHtml(sel.job)} · Lv.${fmtNum(sel.ilvl)}</div></div></div><button type="button" onclick="window.deleteCharacter('${escapeHtml(sel.id)}')" class="px-3.5 py-2 rounded-xl bg-rose-50 text-rose-600 text-xs font-extrabold">캐릭터 삭제</button>`;
+                const isRep=sel.id===repId, hw=getCharHomework(sel), en=hw.raidsConfig.filter(c=>c.enabled), done=en.filter(c=>hw.raidsDone[c.id]).length;
+                const cp=getEffectiveCombatPower(sel), roleLabel=isSupportClass(sel.job)?'서폿':'딜러';
+                const canDel=!isRep || members.length<=1;
+                if(byId('char-detail-body')) byId('char-detail-body').innerHTML=`
+                    <div class="flex items-start justify-between gap-3">
+                        <div class="flex items-center gap-3 min-w-0">
+                            ${getClassEmblemHtml(sel.job,isRep,'xl')}
+                            <div class="min-w-0">
+                                <div class="text-lg font-extrabold truncate">${escapeHtml(sel.charName)}</div>
+                                <div class="text-xs text-slate-400 truncate">${escapeHtml(sel.server||'')} · ${escapeHtml(sel.job||'')} · ${roleLabel}</div>
+                            </div>
+                        </div>
+                        <div class="flex items-center gap-1.5 shrink-0">
+                            ${isRep?'<span class="px-2.5 py-1 rounded-lg bg-[#eaf4f3] text-[#5eead4] text-xs font-extrabold">대표</span>':''}
+                            <button type="button" onclick="window.closeCharMobileDetail()" class="lg:hidden w-8 h-8 rounded-xl hover:bg-slate-100 text-slate-400 flex items-center justify-center"><i class="ph-bold ph-x"></i></button>
+                        </div>
+                    </div>
+                    <div class="grid grid-cols-3 gap-2 p-3.5 rounded-2xl bg-slate-50 border border-slate-100 overflow-hidden">
+                        <div class="min-w-0"><div class="text-[11px] font-bold text-slate-400">레벨</div><div class="text-xs sm:text-sm font-extrabold tabular-nums mt-0.5 truncate">${fmtNum(sel.ilvl)}</div></div>
+                        <div class="min-w-0"><div class="text-[11px] font-bold text-slate-400">전투력</div><div class="text-xs sm:text-sm font-extrabold text-[#5eead4] tabular-nums mt-0.5 truncate">${cp||'-'}</div></div>
+                        <div class="min-w-0"><div class="text-[11px] font-bold text-slate-400">이번 주 숙제</div><div class="text-xs sm:text-sm font-extrabold tabular-nums mt-0.5 truncate">${done} <span class="text-slate-400 font-bold">/ ${en.length}</span></div></div>
+                    </div>
+                    <div class="flex items-center justify-between gap-3 pt-1">
+                        <div><div class="text-xs sm:text-sm font-extrabold">대표 캐릭터</div><div class="text-[11px] text-slate-400 mt-0.5">${isRep?'현재 대표 캐릭터로 지정되어 있습니다':'이 캐릭터를 대표로 설정합니다'}</div></div>
+                        ${!isRep?`<button type="button" onclick="window.setRepCharacter('${escapeHtml(sel.id)}')" class="px-3 py-1.5 rounded-xl bg-white border border-slate-200 hover:border-[#2c7a7b] text-xs font-extrabold shrink-0">대표로 설정</button>`:''}
+                    </div>
+                    <div class="space-y-3 pt-3 border-t border-slate-100">
+                        <div class="flex items-center justify-between gap-3">
+                            <div><div class="text-xs sm:text-sm font-extrabold">이번 주 숙제</div><div class="text-[11px] text-slate-400 mt-0.5">${en.map(c=>(DEFAULT_RAIDS.find(r=>r.id===c.id)?.name||c.id)+' '+c.diff).join(', ')||'설정된 레이드 없음'}</div></div>
+                            <button type="button" onclick="window.openHwEditModal('${escapeHtml(sel.id)}')" class="px-3 py-1.5 rounded-xl bg-white border border-slate-200 hover:border-[#2c7a7b] text-xs font-extrabold shrink-0">숙제 편집</button>
+                        </div>
+                        <div class="space-y-1.5">
+                            <label for="char-memo-input" class="block text-xs font-extrabold text-slate-400">메모</label>
+                            <div class="flex items-end gap-2">
+                                <textarea id="char-memo-input" rows="2" maxlength="300" placeholder="이 캐릭터에 붙는 메모" class="flex-1 px-3 py-2 rounded-xl border border-slate-200 text-xs font-medium resize-none">${escapeHtml(sel.memo||'')}</textarea>
+                                <button type="button" onclick="window.saveCharMemo('${escapeHtml(sel.id)}')" class="px-3.5 py-2 rounded-xl bg-white border border-slate-200 hover:border-[#2c7a7b] text-xs font-extrabold shrink-0">저장</button>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="pt-3 border-t border-slate-100 flex items-center justify-between gap-3">
+                        <div class="text-[11px] text-slate-400">${canDel?'이 캐릭터와 숙제 기록을 삭제합니다.':'대표 캐릭터는 다른 캐릭터를 대표로 바꾼 뒤 삭제할 수 있습니다.'}</div>
+                        ${canDel?`<button type="button" onclick="window.deleteCharacter('${escapeHtml(sel.id)}')" class="px-3.5 py-2 rounded-xl bg-rose-50 text-rose-600 text-xs font-extrabold shrink-0">캐릭터 삭제</button>`:''}
+                    </div>`;
             }
-            window.selectCharacter = id => { state.selectedCharId=id; renderCharactersTab(); };
+            window.selectCharacter = id => { state.selectedCharId=id; state.charMobileDetailOpen=true; renderCharactersTab(); };
             window.closeCharMobileDetail = () => { state.charMobileDetailOpen=false; renderCharactersTab(); };
+            window.setRepCharacter = id => { if(!state.roomData) return; state.roomData.repCharId=id; saveCurrentRoom(); syncRoomMetaToCloud(); renderAll(); };
+            window.saveCharMemo = id => { const m=(state.roomData?.members||[]).find(x=>x.id===id), inp=byId('char-memo-input'); if(!m||!inp) return; m.memo=inp.value.trim(); saveCurrentRoom(); syncMemberToCloud(m); renderCharactersTab(); showToast('메모를 저장했습니다.'); };
             window.deleteCharacter = id => { state.roomData.members=(state.roomData.members||[]).filter(m=>m.id!==id); if(state.roomData.homework) delete state.roomData.homework[id]; deleteMemberFromCloud(id); saveCurrentRoom(); renderAll(); };
             window.refreshAllCharacters = async () => {
                 const ms=getSortedMembers().filter(isMyMember); if(!ms.length) return;
@@ -1091,16 +1614,37 @@
             window.openCharRegisterModal = () => { syncApiKeyUI(false); byId('reg-search-input').value=''; state.searchResults=[]; state.searchSelectedNames=new Set(); renderRegSearchResults(); const m=byId('modal-char-register'); m.classList.remove('hidden'); m.classList.add('flex'); };
             window.closeCharRegisterModal = () => { const m=byId('modal-char-register'); m.classList.add('hidden'); m.classList.remove('flex'); };
             window.showApiKeyEditor = s => syncApiKeyUI(s);
-            window.saveApiKey = () => { const c=(byId('api-key-input').value||'').trim(); if(!c) return; localStorage.setItem(LS_API_KEY,c); syncApiKeyUI(false); };
+            window.saveApiKey = () => {
+                const c=sanitizeApiKey(byId('api-key-input').value||'');
+                if(!c){ showToast('API 키를 입력해 주세요.','warn'); return; }
+                localStorage.setItem(LS_API_KEY,c);
+                syncApiKeyUI(false);
+                showToast('API 키를 저장했습니다.');
+            };
             window.deleteApiKey = () => { localStorage.removeItem(LS_API_KEY); syncApiKeyUI(true); };
             window.searchExpeditionChars = async () => {
-                const q=(byId('reg-search-input').value||'').trim(); if(!q) return;
+                const q=(byId('reg-search-input').value||'').trim();
+                const st=byId('reg-search-status'), btn=byId('btn-reg-search');
+                if(!q){ showToast('검색할 캐릭터명을 입력해 주세요.','warn'); return; }
+                if(!getSavedApiKey()){ showToast('먼저 로스트아크 API 키를 저장해 주세요.','warn'); syncApiKeyUI(true); return; }
+                if(btn) btn.disabled=true;
+                if(st){ st.textContent='원정대 캐릭터 목록을 불러오는 중...'; st.classList.remove('hidden'); }
                 try {
-                    const res=await fetchLostArkApi(`/characters/${encodeURIComponent(q)}/siblings`);
-                    state.searchResults=(res||[]).map(c=>({charName:c.CharacterName,server:c.ServerName,job:c.CharacterClassName,ilvl:c.ItemAvgLevel||c.ItemMaxLevel||'0',combatPower:''})).sort((a,b)=>parseItemLevel(b.ilvl)-parseItemLevel(a.ilvl));
+                    const res=await fetchLostArkApi(`/characters/${encodeURIComponent(q)}/siblings`, 0);
+                    if(!Array.isArray(res)||!res.length){
+                        state.searchResults=[]; state.searchSelectedNames=new Set();
+                        if(st) st.textContent='검색 결과가 없습니다. 캐릭터명을 확인해 주세요.';
+                        renderRegSearchResults(); return;
+                    }
+                    state.searchResults=res.map(c=>({charName:c.CharacterName,server:c.ServerName,job:c.CharacterClassName,ilvl:c.ItemAvgLevel||c.ItemMaxLevel||'0',combatPower:''})).sort((a,b)=>parseItemLevel(b.ilvl)-parseItemLevel(a.ilvl));
                     state.searchSelectedNames=new Set(state.searchResults.slice(0,6).map(c=>c.charName));
+                    if(st) st.textContent=`총 ${state.searchResults.length}명의 캐릭터를 찾았습니다.`;
                     renderRegSearchResults();
-                } catch(_e){ showToast('캐릭터 검색에 실패했습니다. API 키를 확인해 주세요.','error'); }
+                } catch(e){
+                    if(e.message==='UNAUTHORIZED') showToast('API 키가 올바르지 않습니다. 다시 확인해 주세요.','error');
+                    else showToast('캐릭터 검색에 실패했습니다. 잠시 후 다시 시도해 주세요.','error');
+                    if(st) st.textContent='검색에 실패했습니다.';
+                } finally { if(btn) btn.disabled=false; }
             };
             window.selectTop6SearchChars = () => { state.searchSelectedNames=new Set(state.searchResults.slice(0,6).map(c=>c.charName)); renderRegSearchResults(); };
             window.toggleAllSearchChars = () => { state.searchSelectedNames = state.searchSelectedNames.size===state.searchResults.length ? new Set() : new Set(state.searchResults.map(c=>c.charName)); renderRegSearchResults(); };
@@ -1115,16 +1659,30 @@
                 }).join('');
             }
             window.registerSelectedChars = async () => {
-                const chosen=state.searchResults.filter(c=>state.searchSelectedNames.has(c.charName)); if(!chosen.length) return;
-                const chosenNames=new Set(chosen.map(c=>c.charName));
-                state.roomData.members=(state.roomData.members||[]).filter(m=>{ if(isMyMember(m)&&!chosenNames.has(m.charName)){ deleteMemberFromCloud(m.id); return false; } return true; });
-                for(const item of chosen){
-                    try{ const p=await fetchCharacterProfile(item.charName); if(p){ item.ilvl=p.ilvl; item.combatPower=parseCombatPower(p.combatPower); } }catch(_e){}
-                    const ex=(state.roomData.members||[]).find(m=>m.charName===item.charName);
-                    if(ex){ ex.ilvl=item.ilvl; ex.combatPower=item.combatPower; ex.apiCombatPower=item.combatPower; syncMemberToCloud(ex); }
-                    else { const nm={ id:makeId('char'), ...item, apiCombatPower:item.combatPower, maxCombatPower:item.combatPower, cpMode:'max', showInParty:true, ownerId:state.userId, ownerName:state.nickname, lastRefreshedAt:Date.now() }; state.roomData.members.push(nm); getCharHomework(nm); syncMemberToCloud(nm); syncHomeworkToCloud(nm.id, state.roomData.homework[nm.id]); }
+                const chosen=state.searchResults.filter(c=>state.searchSelectedNames.has(c.charName));
+                if(!chosen.length){ showToast('등록할 캐릭터를 선택해 주세요.','warn'); return; }
+                const btn=byId('btn-register-selected');
+                if(btn){ btn.disabled=true; btn.textContent='캐릭터 정보 불러오는 중...'; }
+                try {
+                    const BATCH=4;
+                    for(let i=0;i<chosen.length;i+=BATCH){
+                        const slice=chosen.slice(i,i+BATCH);
+                        await Promise.allSettled(slice.map(async item=>{
+                            try{ const p=await fetchCharacterProfile(item.charName); if(p){ item.ilvl=p.ilvl||item.ilvl; item.job=p.job||item.job; item.server=p.server||item.server; item.combatPower=parseCombatPower(p.combatPower); } }catch(_e){}
+                        }));
+                    }
+                    const chosenNames=new Set(chosen.map(c=>c.charName));
+                    state.roomData.members=(state.roomData.members||[]).filter(m=>{ if(isMyMember(m)&&!chosenNames.has(m.charName)){ deleteMemberFromCloud(m.id); return false; } return true; });
+                    chosen.forEach(item=>{
+                        const ex=(state.roomData.members||[]).find(m=>m.charName===item.charName);
+                        if(ex){ ex.ilvl=item.ilvl; ex.job=item.job||ex.job; ex.server=item.server||ex.server; if(item.combatPower){ ex.combatPower=item.combatPower; ex.apiCombatPower=item.combatPower; } syncMemberToCloud(ex); }
+                        else { const nm={ id:makeId('char'), ...item, apiCombatPower:item.combatPower, maxCombatPower:item.combatPower, cpMode:'max', showInParty:true, ownerId:state.userId, ownerName:state.nickname, lastRefreshedAt:Date.now() }; state.roomData.members.push(nm); getCharHomework(nm); syncMemberToCloud(nm); syncHomeworkToCloud(nm.id, state.roomData.homework[nm.id]); }
+                    });
+                    registerCurrentParticipantToRoom(); saveCurrentRoom(); window.closeCharRegisterModal(); renderAll();
+                    showToast(`${chosen.length}명의 캐릭터를 등록했습니다.`);
+                } finally {
+                    if(btn){ btn.disabled=false; btn.textContent='선택한 캐릭터 등록하기'; }
                 }
-                registerCurrentParticipantToRoom(); saveCurrentRoom(); window.closeCharRegisterModal(); renderAll();
             };
 
             function renderManageTab() {
