@@ -5395,11 +5395,13 @@
 
             window.openCharRegisterModal = function () {
                 syncApiKeyUI(false);
-                const last = loadJsonLS(LS_LAST_SEARCH, null);
-                if (last) {
-                    if (byId('reg-search-input')) byId('reg-search-input').value = last.query || '';
-                    state.searchResults = Array.isArray(last.results) ? last.results : [];
-                    state.searchSelectedNames = new Set(Array.isArray(last.selected) ? last.selected : []);
+                if (byId('reg-search-input')) byId('reg-search-input').value = '';
+                state.searchResults = [];
+                state.searchSelectedNames = new Set();
+                const statusEl = byId('reg-search-status');
+                if (statusEl) {
+                    statusEl.textContent = '';
+                    statusEl.classList.add('hidden');
                 }
                 renderRegSearchResults();
                 const m = byId('modal-char-register');
@@ -5621,6 +5623,49 @@
                     }
 
                     const touched = [];
+                    const chosenNames = new Set(chosen.map(item => item.charName));
+                    const removedIds = [];
+
+                    // 내 캐릭터 중 이번에 선택하지 않은 기존 캐릭터는 제거
+                    state.roomData.members = (state.roomData.members || []).filter(m => {
+                        if (isMyMember(m) && !chosenNames.has(m.charName)) {
+                            removedIds.push(m.id);
+                            return false;
+                        }
+                        return true;
+                    });
+
+                    if (removedIds.length) {
+                        const removedSet = new Set(removedIds);
+                        removedIds.forEach(rid => {
+                            if (state.roomData.homework) delete state.roomData.homework[rid];
+                            deleteMemberFromCloud(rid);
+                        });
+                        if (removedSet.has(state.roomData.repCharId)) {
+                            state.roomData.repCharId = null;
+                        }
+                        if (removedSet.has(state.selectedCharId)) {
+                            state.selectedCharId = null;
+                            state.charMobileDetailOpen = false;
+                        }
+                        (state.roomData.schedules || []).forEach(s => {
+                            let changed = false;
+                            if (Array.isArray(s.slots)) {
+                                s.slots.forEach((entry, idx) => {
+                                    if (entry && removedSet.has(entry.memberId)) {
+                                        s.slots[idx] = null;
+                                        changed = true;
+                                    }
+                                });
+                                if (changed) syncScheduleMemberIdsFromSlots(s);
+                            } else if (Array.isArray(s.memberIds) && s.memberIds.some(id => removedSet.has(id))) {
+                                s.memberIds = s.memberIds.filter(id => !removedSet.has(id));
+                                changed = true;
+                            }
+                            if (changed) syncScheduleToCloud(s);
+                        });
+                    }
+
                     chosen.forEach(item => {
                         const existing = (state.roomData.members || []).find(m => m.charName === item.charName);
                         if (existing) {
@@ -5654,8 +5699,14 @@
                         }
                     });
 
+                    if (!state.roomData.repCharId || !state.roomData.members.some(m => m.id === state.roomData.repCharId)) {
+                        const nextRep = getSortedMembers()[0];
+                        state.roomData.repCharId = nextRep ? nextRep.id : null;
+                    }
+
                     saveCurrentRoom();
                     if (touched.length) pushMembersAndHwBatchToCloud(touched);
+                    else if (removedIds.length) syncRoomMetaToCloud();
                     window.closeCharRegisterModal();
                     renderAll();
                 } finally {
