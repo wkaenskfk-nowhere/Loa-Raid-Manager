@@ -3529,6 +3529,7 @@
                     sideEl.classList.remove('flex');
                 }
                 window.openScheduleDetail(savedId);
+                try { renderSchedDetailPanel(); } catch (_e) {}
                 renderHomeworkTab();
             };
 
@@ -3592,6 +3593,14 @@
                 }
 
                 syncSchedRightBackdrop();
+                try {
+                    renderSchedDetailPanel();
+                } catch (err) {
+                    const body = byId('sched-detail-body');
+                    if (body) {
+                        body.innerHTML = `<div class="p-4 rounded-2xl bg-rose-50 border border-rose-200 text-xs font-bold text-rose-600">상세 화면을 불러오지 못했습니다. (${escapeHtml(err?.message || err)})</div>`;
+                    }
+                }
                 renderScheduleTab();
             };
 
