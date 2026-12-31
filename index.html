@@ -3791,24 +3791,25 @@
                         </div>
 
                         <div class="text-sm font-bold text-[#262A2D] tabular-nums">
-                    <div class="grid grid-cols-2 sm:grid-cols-4 gap-2 p-3 sm:p-3.5 rounded-2xl bg-slate-50 border border-slate-100 overflow-hidden">
-                        <div class="min-w-0">
-                            <div class="text-[11px] font-bold text-slate-400 truncate">레벨</div>
-                            <div class="text-xs sm:text-sm font-extrabold text-[#262A2D] tabular-nums mt-0.5 leading-tight truncate">${fmtNum(m.ilvl)}</div>
+                            ${escapeHtml(dateLabel)} · ${escapeHtml(s.time || '20:00')} - ${escapeHtml(s.endTime || addMinsToTime(s.time || '20:00', 30))}
                         </div>
-                        <div class="min-w-0">
-                            <div class="text-[11px] font-bold text-slate-400 truncate">전투력</div>
-                            <div class="text-xs sm:text-sm font-extrabold text-[#1b6e6d] tabular-nums mt-0.5 leading-tight truncate">${cp || '-'}</div>
+                        <div class="text-xs font-medium text-slate-400">
+                            ${escapeHtml(s.title || '새 레이드')} · 등록 ${escapeHtml(authorName)}
                         </div>
-                        <div class="min-w-0">
-                            <div class="text-[11px] font-bold text-slate-400 truncate">이번 주 숙제</div>
-                            <div class="text-xs sm:text-sm font-extrabold text-[#262A2D] tabular-nums mt-0.5 leading-tight whitespace-nowrap">${doneRaids} <span class="text-[11px] text-slate-400 font-bold">/ ${enabledRaids.length}</span></div>
+                        ${s.memo ? `<div class="px-3.5 py-2.5 rounded-2xl bg-slate-50 border border-slate-100 text-xs text-slate-600 font-medium whitespace-pre-wrap">${escapeHtml(s.memo)}</div>` : ''}
+                    </div>
+
+                    <div class="space-y-3 pt-2 border-t border-slate-100">
+                        <div class="flex flex-wrap items-center justify-between gap-2">
+                            <div class="text-sm font-extrabold text-[#262A2D]">파티 편성 <span class="text-xs text-[#2c7a7b] font-extrabold tabular-nums ml-1">${filledCount}/${size}</span></div>
+                            <div class="flex items-center gap-2 text-[11px] font-bold text-slate-400 tabular-nums">
+                                <span>딜 ${dpsCount}/${maxDps}</span>
+                                <span>·</span>
+                                <span>폿 ${supCount}/${maxSup}</span>
+                            </div>
                         </div>
-                        <div class="min-w-0">
-                            <div class="text-[11px] font-bold text-slate-400 truncate">다음 일정</div>
-                            ${nextSched
-                                ? `<button type="button" onclick="window.switchMainTab('schedule'); window.openScheduleDetail('${escapeHtml(nextSched.id)}');" class="text-left text-xs font-extrabold text-[#2c7a7b] hover:underline truncate block w-full mt-0.5 leading-tight">${escapeHtml(nextSched.raidName)} ${escapeHtml(nextSched.time)}</button>`
-                                : '<div class="text-xs sm:text-sm font-extrabold text-slate-400 mt-0.5 leading-tight">없음</div>'}
+                        <div class="grid grid-cols-1 ${partyCount > 1 ? 'sm:grid-cols-2' : ''} gap-3">
+                            ${Array.from({ length: partyCount }, (_, i) => renderPartyColumn(i)).join('')}
                         </div>
                     </div>
 
