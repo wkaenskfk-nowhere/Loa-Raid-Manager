@@ -16,12 +16,14 @@
     <script src="https://www.gstatic.com/firebasejs/10.13.2/firebase-firestore-compat.js"></script>
     <style>
         :root {
-            --kloa-bg: #f4f6f8;
-            --kloa-card: #ffffff;
+            --kloa-bg: #0f1113;
+            --kloa-card: #181a1d;
+            --kloa-card-sub: #202327;
+            --kloa-border: #2c3137;
             --kloa-teal: #2c7a7b;
-            --kloa-teal-dark: #1b6e6d;
-            --kloa-teal-soft: #eaf4f3;
-            --kloa-ink: #262A2D;
+            --kloa-teal-dark: #4fd1c5;
+            --kloa-teal-soft: rgba(44, 122, 123, 0.22);
+            --kloa-ink: #f1f5f9;
             --hdr-h: 3.75rem;
             --nav-h: 4.5rem;
         }
@@ -29,6 +31,7 @@
             box-sizing: border-box;
         }
         html {
+            color-scheme: dark;
             scroll-padding-top: calc(var(--hdr-h, 3.75rem) + 0.75rem);
             scroll-padding-bottom: calc(var(--nav-h, 4.5rem) + 2.5rem + env(safe-area-inset-bottom, 0px));
         }
@@ -40,6 +43,99 @@
             padding: 0;
             -webkit-font-smoothing: antialiased;
             overflow-x: clip;
+        }
+        /* ==================== 다크 톤 글로벌 오버라이드 ==================== */
+        body .bg-\[\#f4f6f8\] { background-color: #0f1113 !important; }
+        body .bg-white,
+        body .bg-white\/95 { background-color: #181a1d !important; }
+        body .bg-slate-50,
+        body .bg-slate-50\/40,
+        body .bg-slate-50\/50,
+        body .bg-slate-50\/60,
+        body .bg-slate-50\/70,
+        body .bg-slate-50\/80 { background-color: #202327 !important; }
+        body .bg-slate-100,
+        body .bg-\[\#E9ECEE\] { background-color: #262a30 !important; }
+        body .bg-slate-200 { background-color: #32373f !important; }
+        body .bg-\[\#eaf4f3\],
+        body .bg-\[\#eaf4f3\]\/20,
+        body .bg-\[\#eaf4f3\]\/25,
+        body .bg-\[\#eaf4f3\]\/30,
+        body .bg-\[\#eaf4f3\]\/35,
+        body .bg-\[\#eaf4f3\]\/40,
+        body .bg-\[\#eaf4f3\]\/45,
+        body .bg-\[\#eaf4f3\]\/50,
+        body .bg-\[\#eaf4f3\]\/60,
+        body .bg-\[\#eaf4f3\]\/65,
+        body .bg-\[\#eaf4f3\]\/70 { background-color: rgba(44, 122, 123, 0.22) !important; }
+
+        body .hover\:bg-white:hover,
+        body .hover\:bg-slate-50:hover,
+        body .hover\:bg-slate-50\/50:hover,
+        body .hover\:bg-slate-50\/70:hover,
+        body .hover\:bg-slate-50\/80:hover { background-color: #262a30 !important; }
+        body .hover\:bg-slate-100:hover,
+        body .hover\:bg-slate-100\/70:hover,
+        body .hover\:bg-slate-200:hover { background-color: #32373f !important; }
+        body .hover\:bg-\[\#eaf4f3\]:hover,
+        body .hover\:bg-\[\#eaf4f3\]\/45:hover,
+        body .hover\:bg-\[\#eaf4f3\]\/60:hover,
+        body .hover\:bg-\[\#d8ecea\]:hover { background-color: rgba(44, 122, 123, 0.34) !important; }
+
+        body .bg-emerald-50 { background-color: rgba(16, 185, 129, 0.16) !important; }
+        body .bg-amber-50,
+        body .bg-amber-50\/70 { background-color: rgba(245, 158, 11, 0.16) !important; }
+        body .bg-rose-50 { background-color: rgba(244, 63, 94, 0.16) !important; }
+        body .hover\:bg-rose-50:hover,
+        body .hover\:bg-rose-100:hover { background-color: rgba(244, 63, 94, 0.26) !important; }
+
+        body .border-slate-100,
+        body .border-slate-200,
+        body .border-slate-200\/70,
+        body .border-slate-200\/80,
+        body .border-slate-200\/90,
+        body .border-slate-300 { border-color: #2d3238 !important; }
+        body .border-\[\#b7dfdb\] { border-color: rgba(79, 209, 197, 0.35) !important; }
+        body .border-amber-300 { border-color: rgba(245, 158, 11, 0.45) !important; }
+        body .border-rose-200 { border-color: rgba(244, 63, 94, 0.4) !important; }
+        body .divide-slate-100 > :not([hidden]) ~ :not([hidden]) { border-color: #2a2f35 !important; }
+
+        body .text-\[\#262A2D\],
+        body .text-slate-700,
+        body .text-slate-600 { color: #e2e8f0 !important; }
+        body .text-slate-500 { color: #9aa5b1 !important; }
+        body .text-slate-400 { color: #7b8794 !important; }
+        body .text-slate-300 { color: #4b5563 !important; }
+        body .text-\[\#1b6e6d\],
+        body .text-\[\#2c7a7b\] { color: #5eead4 !important; }
+        body .text-emerald-700 { color: #6ee7b7 !important; }
+        body .text-amber-700,
+        body .text-amber-600 { color: #fcd34d !important; }
+        body .text-rose-600,
+        body .text-rose-500 { color: #fda4af !important; }
+        body .text-purple-600 { color: #d8b4fe !important; }
+
+        body .bg-\[\#262A2D\]:not(#toast-box) {
+            background-color: #e2e8f0 !important;
+            color: #0f1113 !important;
+            border-color: #e2e8f0 !important;
+        }
+        body input,
+        body textarea,
+        body select {
+            color: #f1f5f9 !important;
+            background-color: #202327 !important;
+            border-color: #32373f !important;
+        }
+        body input::placeholder,
+        body textarea::placeholder {
+            color: #6b7280 !important;
+        }
+        body input:focus,
+        body textarea:focus,
+        body select:focus {
+            background-color: #262a30 !important;
+            border-color: #4fd1c5 !important;
         }
         /* 동적 하단·상단 바 높이 연동 (글꼴 150% 확대 시 하단 잘림 방지) */
         .app-main-pad {
@@ -71,7 +167,7 @@
             width: 42px;
             height: 24px;
             border-radius: 9999px;
-            background-color: #cbd5e1;
+            background-color: #374151;
             transition: background-color 0.2s ease;
             cursor: pointer;
             flex-shrink: 0;
@@ -113,8 +209,11 @@
             background: transparent;
         }
         .custom-scroll::-webkit-scrollbar-thumb {
-            background: #cbd5e1;
+            background: #3a4048;
             border-radius: 9999px;
+        }
+        .custom-scroll::-webkit-scrollbar-thumb:hover {
+            background: #525b66;
         }
         .custom-scroll::-webkit-scrollbar-thumb:hover {
             background: #94a3b8;
@@ -3639,28 +3738,6 @@
                             <span>${escapeHtml(authorName)} 작성</span>
                         </div>
                         ${s.memo ? `<div class="text-xs text-slate-500 bg-slate-50 border border-slate-100 rounded-xl px-3 py-2">${escapeHtml(s.memo)}</div>` : ''}
-                    </div>
-
-                    <div class="p-3 rounded-2xl bg-slate-50 border border-slate-200/80 flex flex-wrap sm:flex-nowrap items-center gap-2">
-                        <select onchange="window.onSchedJoinCharChange(this.value)"
-                            class="w-full sm:flex-1 min-w-0 px-3 py-2 rounded-xl border border-slate-200 bg-white text-xs font-bold text-[#262A2D] focus:border-[#2c7a7b] focus:outline-none">
-                            ${charOptionsHtml}
-                        </select>
-                        <div class="flex items-center gap-1.5 w-full sm:w-auto">
-                            <select onchange="window.onSchedJoinRoleChange(this.value)"
-                                class="flex-1 sm:flex-none px-2.5 py-2 rounded-xl border border-slate-200 bg-white text-xs font-bold text-[#262A2D] focus:border-[#2c7a7b] focus:outline-none">
-                                <option value="딜러" ${state.schedJoinRole === '딜러' ? 'selected' : ''}>딜러</option>
-                                <option value="서폿" ${state.schedJoinRole === '서폿' ? 'selected' : ''}>서폿</option>
-                            </select>
-                            <select onchange="window.onSchedJoinProfChange(this.value)"
-                                class="flex-1 sm:flex-none px-2.5 py-2 rounded-xl border border-slate-200 bg-white text-xs font-bold text-[#262A2D] focus:border-[#2c7a7b] focus:outline-none">
-                                ${PROFICIENCY_OPTIONS.map(p => `<option value="${p}" ${state.schedJoinProf === p ? 'selected' : ''}>${p}</option>`).join('')}
-                            </select>
-                            <button type="button" onclick="window.joinScheduleFromBar('${escapeHtml(s.id)}')"
-                                class="px-4 py-2 rounded-xl bg-[#262A2D] hover:bg-[#2c7a7b] text-white text-xs font-extrabold transition shrink-0">
-                                참여
-                            </button>
-                        </div>
                     </div>
 
                     <div class="space-y-3">
