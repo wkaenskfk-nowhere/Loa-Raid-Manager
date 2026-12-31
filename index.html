@@ -4222,6 +4222,33 @@
                 renderHomeworkTab();
             };
 
+            window.setHwSubTab = function (subTab) {
+                const target = subTab === 'party' ? 'party' : 'mine';
+                state.hwSubTab = target;
+
+                const btnMine = byId('hw-sub-mine');
+                const btnParty = byId('hw-sub-party');
+                const panMine = byId('hw-mine-panel');
+                const panParty = byId('hw-party-panel');
+                const editBtn = byId('btn-hw-edit');
+
+                if (btnMine) {
+                    btnMine.className = target === 'mine'
+                        ? 'px-4 py-2 rounded-xl text-xs sm:text-sm font-extrabold bg-white text-[#262A2D] shadow-xs transition'
+                        : 'px-4 py-2 rounded-xl text-xs sm:text-sm font-bold text-slate-600 transition';
+                }
+                if (btnParty) {
+                    btnParty.className = target === 'party'
+                        ? 'px-4 py-2 rounded-xl text-xs sm:text-sm font-extrabold bg-white text-[#262A2D] shadow-xs transition'
+                        : 'px-4 py-2 rounded-xl text-xs sm:text-sm font-bold text-slate-600 transition';
+                }
+                if (panMine) panMine.classList.toggle('hidden', target !== 'mine');
+                if (panParty) panParty.classList.toggle('hidden', target !== 'party');
+                if (editBtn) editBtn.classList.toggle('hidden', target !== 'mine');
+
+                renderHomeworkTab();
+            };
+
             window.toggleHwOnlyRemaining = function () {
                 const chk = byId('hw-only-rem-checkbox');
                 state.hwOnlyRemaining = chk ? Boolean(chk.checked) : !state.hwOnlyRemaining;
@@ -4260,20 +4287,21 @@
                 const raidCharCounts = { belgardin: 0, serca: 0, horizon: 0 };
 
                 members.forEach(m => {
-                    const hw = getCharHomework(m);
-                    hw.raidsConfig.forEach(cfg => {
-                        if (!cfg.enabled) return;
-                        totalRaids++;
-                        if (raidCharCounts[cfg.id] != null) raidCharCounts[cfg.id]++;
-                        const g = calcRaidEntryGold(cfg, hw.boundOnly);
-                        totalGold += g.net;
-                        totalTrade += g.trade;
-                        totalBound += g.bound;
-                        if (hw.raidsDone[cfg.id]) {
-                            doneRaids++;
-                            earnedGold += g.net;
-                        }
-                    });
+                // 공대원(ownerName)별 그룹핑 (초대코드로 입장한 친구 캐릭터 포함)
+                const groupMap = new Map();
+                members.forEach(m => {
+                    if (m.showInParty === false && !isMyMember(m)) return;
+                    const ownerKey = m.ownerId || (m.ownerName ? 'name_' + m.ownerName : 'legacy_local');
+                    const ownerName = m.ownerName || (isMyMember(m) ? (state.nickname || '모험가') : '공대원');
+                    if (q) {
+                        const hay = `${ownerName} ${m.charName || ''} ${m.job || ''} ${m.server || ''}`.toLowerCase();
+                        if (!hay.includes(q)) return;
+                    }
+                    if (!groupMap.has(ownerKey)) {
+                        groupMap.set(ownerKey, { ownerKey, ownerName, chars: [] });
+                    }
+                    groupMap.get(ownerKey).chars.push(m);
+                });
                 });
 
                 const remainRaids = Math.max(0, totalRaids - doneRaids);
