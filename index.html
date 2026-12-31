@@ -847,6 +847,31 @@
         </div>
     </div>
 
+    <!-- ==================== 참여자 추가 모달 (#modal-slot-add) ==================== -->
+    <div id="modal-slot-add" onclick="if(event.target===this) window.closeSlotAddModal();"
+        class="hidden fixed inset-0 z-50 bg-slate-900/50 backdrop-blur-[2px] items-center justify-center p-3 sm:p-4">
+        <div class="w-full max-w-md bg-white border border-slate-200 rounded-3xl shadow-xl overflow-hidden flex flex-col max-h-[88dvh]">
+            <div class="px-5 pt-5 pb-3.5 border-b border-slate-100 flex items-start justify-between gap-3 shrink-0">
+                <div class="min-w-0">
+                    <h3 class="text-base sm:text-lg font-extrabold text-[#262A2D]">참여자 추가</h3>
+                    <div id="slot-add-subtitle" class="text-xs font-semibold text-slate-500 mt-0.5 truncate">-</div>
+                </div>
+                <button type="button" onclick="window.closeSlotAddModal()" title="닫기"
+                    class="w-8 h-8 rounded-xl hover:bg-slate-100 text-slate-400 hover:text-[#262A2D] flex items-center justify-center transition shrink-0">
+                    <i class="ph-bold ph-x text-base"></i>
+                </button>
+            </div>
+
+            <div class="px-5 pt-3.5 pb-2 shrink-0">
+                <input id="slot-add-search" type="text" placeholder="공대원, 캐릭터, 직업, 서버"
+                    oninput="window.onSlotAddSearchInput(this.value)"
+                    class="w-full px-4 py-2.5 rounded-2xl border border-slate-200 bg-slate-50/70 focus:bg-white focus:border-[#2c7a7b] focus:outline-none text-xs sm:text-sm font-semibold transition">
+            </div>
+
+            <div id="slot-add-body" class="px-5 pb-5 divide-y divide-slate-100 overflow-y-auto custom-scroll flex-1"></div>
+        </div>
+    </div>
+
     <!-- ==================== 토스트 컨테이너 ==================== -->
     <div id="toast-box" class="hidden fixed app-toast-pos left-1/2 -translate-x-1/2 z-[100] max-w-[calc(100vw-2rem)] text-center px-4 py-2.5 rounded-2xl shadow-lg text-xs sm:text-sm font-extrabold text-white bg-[#262A2D] toast-anim"></div>
 
@@ -1288,7 +1313,14 @@
                 isRefreshingAll: false,
                 searchResults: [],
                 searchSelectedNames: new Set(),
-                pendingLeaveCode: null
+                pendingLeaveCode: null,
+                slotAddSchedId: null,
+                slotAddSlotIdx: null,
+                slotAddSearch: '',
+                slotAddExpandedOwners: new Set(),
+                slotAddExtOpen: false,
+                slotAddExtRole: '딜러',
+                slotAddExtProf: '숙련'
             };
 
             const fbState = {
@@ -3491,20 +3523,25 @@
                             `);
                         } else {
                             const m = memberMap.get(entry.memberId);
-                            const emblemHtml = m ? getClassEmblemHtml(m.job, m.id === repId, 'sm') : '';
+                            const isExt = Boolean(entry.external || (!m && entry.name));
+                            const displayName = m ? m.charName : (entry.name || '알 수 없음');
+                            const emblemHtml = m
+                                ? getClassEmblemHtml(m.job, m.id === repId, 'sm')
+                                : `<span class="w-7 h-7 rounded-lg bg-slate-100 text-slate-500 text-[10px] font-extrabold flex items-center justify-center shrink-0">${entry.role === '서폿' ? '폿' : '딜'}</span>`;
                             const cp = m ? getEffectiveCombatPower(m) : '';
+                            const subInfo = m
+                                ? `Lv.${fmtNum(m.ilvl)}${cp ? ` · <span class="text-[#1b6e6d] font-bold">${escapeHtml(cp)}</span>` : ''}`
+                                : (isExt ? `외부 · ${escapeHtml(entry.role || (isSupSlot ? '서폿' : '딜러'))}` : '');
                             rows.push(`
                                 <div class="flex items-center justify-between gap-2 px-2.5 py-2 rounded-2xl border border-slate-200 bg-white shadow-2xs">
                                     <div class="flex items-center gap-2 min-w-0">
                                         ${emblemHtml}
                                         <div class="min-w-0">
                                             <div class="flex items-center gap-1">
-                                                <span class="text-xs font-extrabold text-[#262A2D] truncate">${escapeHtml(m ? m.charName : '알 수 없음')}</span>
+                                                <span class="text-xs font-extrabold text-[#262A2D] truncate">${escapeHtml(displayName)}</span>
                                                 <span class="px-1.5 py-0.5 rounded-md bg-slate-100 text-slate-600 text-[10px] font-bold shrink-0">${escapeHtml(entry.proficiency || '숙련')}</span>
                                             </div>
-                                            <div class="text-[10px] font-semibold text-slate-500 tabular-nums truncate">
-                                                ${m ? `Lv.${fmtNum(m.ilvl)}${cp ? ` · <span class="text-[#1b6e6d] font-bold">${escapeHtml(cp)}</span>` : ''}` : ''}
-                                            </div>
+                                            <div class="text-[10px] font-semibold text-slate-500 tabular-nums truncate">${subInfo}</div>
                                         </div>
                                     </div>
                                     <button type="button" onclick="window.removeSlotMember('${escapeHtml(s.id)}', ${slotIdx})" title="편성 제외"
@@ -3690,36 +3727,257 @@
             window.addMemberToSlot = function (schedId, slotIdx) {
                 const s = (state.roomData?.schedules || []).find(x => x.id === schedId);
                 if (!s) return;
-                const members = getSortedMembers();
-                if (!members.length) {
-                    showToast('먼저 캐릭터 탭에서 캐릭터를 등록해 주세요.', 'warn');
+                state.slotAddSchedId = schedId;
+                state.slotAddSlotIdx = slotIdx;
+                state.slotAddSearch = '';
+                state.slotAddExpandedOwners = new Set();
+                state.slotAddExtOpen = false;
+                state.slotAddExtRole = isSupportSlotIdx(slotIdx) ? '서폿' : '딜러';
+                state.slotAddExtProf = state.schedJoinProf || '숙련';
+
+                const searchInp = byId('slot-add-search');
+                if (searchInp) searchInp.value = '';
+
+                const m = byId('modal-slot-add');
+                if (m) {
+                    m.classList.remove('hidden');
+                    m.classList.add('flex');
+                }
+                renderSlotAddModal();
+                setTimeout(() => byId('slot-add-search')?.focus(), 50);
+            };
+
+            window.closeSlotAddModal = function () {
+                state.slotAddSchedId = null;
+                state.slotAddSlotIdx = null;
+                const m = byId('modal-slot-add');
+                if (m) {
+                    m.classList.add('hidden');
+                    m.classList.remove('flex');
+                }
+            };
+
+            window.onSlotAddSearchInput = function (val) {
+                state.slotAddSearch = String(val || '');
+                renderSlotAddModal();
+            };
+
+            window.toggleSlotAddOwner = function (ownerKey) {
+                if (state.slotAddExpandedOwners.has(ownerKey)) {
+                    state.slotAddExpandedOwners.delete(ownerKey);
+                } else {
+                    state.slotAddExpandedOwners.add(ownerKey);
+                }
+                renderSlotAddModal();
+            };
+
+            window.toggleSlotAddExternal = function () {
+                state.slotAddExtOpen = !state.slotAddExtOpen;
+                renderSlotAddModal();
+            };
+
+            window.onSlotAddExtRoleChange = function (val) {
+                state.slotAddExtRole = val === '서폿' ? '서폿' : '딜러';
+            };
+
+            window.onSlotAddExtProfChange = function (val) {
+                state.slotAddExtProf = val || '숙련';
+            };
+
+            window.pickMemberForSlot = function (memberId) {
+                const s = (state.roomData?.schedules || []).find(x => x.id === state.slotAddSchedId);
+                if (!s) return;
+                const m = (state.roomData?.members || []).find(x => x.id === memberId);
+                if (!m) return;
+                const slots = ensureScheduleSlots(s);
+                const prevIdx = slots.findIndex(x => x && x.memberId === memberId);
+                if (prevIdx >= 0) slots[prevIdx] = null;
+
+                const targetIdx = (state.slotAddSlotIdx != null && state.slotAddSlotIdx >= 0 && state.slotAddSlotIdx < slots.length && !slots[state.slotAddSlotIdx])
+                    ? state.slotAddSlotIdx
+                    : findEmptySlotIndex(slots, isSupportClass(m.job) ? '서폿' : '딜러');
+                if (targetIdx < 0) {
+                    showToast('빈자리가 없습니다.', 'warn');
                     return;
                 }
-                const slots = ensureScheduleSlots(s);
-                const wantSup = isSupportSlotIdx(slotIdx);
-
-                let chosenId = state.schedJoinCharId;
-                if (!chosenId || slots.some(x => x && x.memberId === chosenId)) {
-                    const unused = members.filter(m => !slots.some(x => x && x.memberId === m.id));
-                    const matched = unused.find(m => isSupportClass(m.job) === wantSup) || unused[0];
-                    if (!matched) {
-                        showToast('추가할 수 있는 미배치 캐릭터가 없습니다.', 'warn');
-                        return;
-                    }
-                    chosenId = matched.id;
-                }
-                const m = members.find(x => x.id === chosenId);
-                slots[slotIdx] = {
-                    memberId: chosenId,
-                    role: wantSup ? '서폿' : (m && isSupportClass(m.job) ? '서폿' : '딜러'),
+                slots[targetIdx] = {
+                    memberId: m.id,
+                    role: isSupportClass(m.job) ? '서폿' : '딜러',
                     proficiency: state.schedJoinProf || '숙련'
                 };
                 syncScheduleMemberIdsFromSlots(s);
                 saveCurrentRoom();
                 syncScheduleToCloud(s);
+                window.closeSlotAddModal();
                 renderScheduleTab();
                 renderHomeworkTab();
             };
+
+            window.addExternalToSlot = function () {
+                const s = (state.roomData?.schedules || []).find(x => x.id === state.slotAddSchedId);
+                if (!s) return;
+                const inp = byId('slot-add-ext-name');
+                const extName = (inp?.value || '').trim();
+                if (!extName) {
+                    showToast('외부 캐릭터 이름을 입력해 주세요.', 'warn');
+                    inp?.focus();
+                    return;
+                }
+                const slots = ensureScheduleSlots(s);
+                const role = state.slotAddExtRole === '서폿' ? '서폿' : '딜러';
+                const targetIdx = (state.slotAddSlotIdx != null && state.slotAddSlotIdx >= 0 && state.slotAddSlotIdx < slots.length && !slots[state.slotAddSlotIdx])
+                    ? state.slotAddSlotIdx
+                    : findEmptySlotIndex(slots, role);
+                if (targetIdx < 0) {
+                    showToast('빈자리가 없습니다.', 'warn');
+                    return;
+                }
+                slots[targetIdx] = {
+                    memberId: makeId('ext'),
+                    name: extName,
+                    external: true,
+                    role,
+                    proficiency: state.slotAddExtProf || '숙련'
+                };
+                syncScheduleMemberIdsFromSlots(s);
+                saveCurrentRoom();
+                syncScheduleToCloud(s);
+                window.closeSlotAddModal();
+                renderScheduleTab();
+                renderHomeworkTab();
+            };
+
+            function renderSlotAddModal() {
+                const body = byId('slot-add-body');
+                const subEl = byId('slot-add-subtitle');
+                if (!body) return;
+                const s = (state.roomData?.schedules || []).find(x => x.id === state.slotAddSchedId);
+                if (!s) return;
+
+                const slots = ensureScheduleSlots(s);
+                const size = slots.length;
+                const filled = slots.filter(Boolean).length;
+                const dObj = parseDateKey(s.dateStr || toDateKey(new Date()));
+                if (subEl) {
+                    subEl.textContent = `${s.raidName} ${s.diff || ''} · ${formatKoreanDateOption(dObj)} ${s.time || '20:00'} · ${filled}/${size}`;
+                }
+
+                const q = state.slotAddSearch.trim().toLowerCase();
+                const assignedIds = new Set(slots.filter(Boolean).map(x => x.memberId));
+                const members = getSortedMembers();
+                const repId = getRepCharId();
+
+                // 공대원(ownerName)별 그룹핑
+                const groupMap = new Map();
+                members.forEach(m => {
+                    const ownerKey = m.ownerId || 'legacy_local';
+                    const ownerName = m.ownerName || state.nickname || '모험가';
+                    if (q) {
+                        const hay = `${ownerName} ${m.charName || ''} ${m.job || ''} ${m.server || ''}`.toLowerCase();
+                        if (!hay.includes(q)) return;
+                    }
+                    if (!groupMap.has(ownerKey)) {
+                        groupMap.set(ownerKey, { ownerKey, ownerName, chars: [] });
+                    }
+                    groupMap.get(ownerKey).chars.push(m);
+                });
+
+                const groups = Array.from(groupMap.values()).sort((a, b) => a.ownerName.localeCompare(b.ownerName, 'ko'));
+
+                const groupsHtml = groups.map(g => {
+                    const dpsCnt = g.chars.filter(c => !isSupportClass(c.job)).length;
+                    const supCnt = g.chars.filter(c => isSupportClass(c.job)).length;
+                    const parts = [`캐릭터 ${g.chars.length}개`];
+                    if (dpsCnt > 0) parts.push(`딜 ${dpsCnt}`);
+                    if (supCnt > 0) parts.push(`폿 ${supCnt}`);
+                    const expanded = Boolean(q) || state.slotAddExpandedOwners.has(g.ownerKey);
+
+                    const charListHtml = expanded ? `
+                        <div class="pb-3 space-y-1.5">
+                            ${g.chars.map(c => {
+                                const already = assignedIds.has(c.id);
+                                const emblemHtml = getClassEmblemHtml(c.job, c.id === repId, 'sm');
+                                const cp = getEffectiveCombatPower(c);
+                                const roleLabel = isSupportClass(c.job) ? '폿' : '딜';
+                                return `
+                                    <button type="button" onclick="window.pickMemberForSlot('${escapeHtml(c.id)}')"
+                                        class="w-full flex items-center justify-between gap-2.5 px-3 py-2 rounded-2xl border text-left transition ${already ? 'border-slate-200 bg-slate-50 opacity-65' : 'border-slate-200 bg-white hover:border-[#2c7a7b] hover:bg-[#eaf4f3]/45'}">
+                                        <div class="flex items-center gap-2.5 min-w-0">
+                                            ${emblemHtml}
+                                            <div class="min-w-0">
+                                                <div class="flex items-center gap-1.5">
+                                                    <span class="text-xs sm:text-sm font-extrabold text-[#262A2D] truncate">${escapeHtml(c.charName)}</span>
+                                                    <span class="px-1.5 py-0.5 rounded-md ${roleLabel === '폿' ? 'bg-amber-50 text-amber-700' : 'bg-slate-100 text-slate-600'} text-[10px] font-extrabold shrink-0">${roleLabel}</span>
+                                                    ${already ? '<span class="px-1.5 py-0.5 rounded-md bg-emerald-50 text-emerald-700 text-[10px] font-extrabold shrink-0">배치됨</span>' : ''}
+                                                </div>
+                                                <div class="text-[11px] font-semibold text-slate-500 tabular-nums truncate">
+                                                    ${escapeHtml(c.server || '')}${c.server ? ' · ' : ''}${escapeHtml(c.job || '')} · Lv.${fmtNum(c.ilvl)}${cp ? ` · ${escapeHtml(cp)}` : ''}
+                                                </div>
+                                            </div>
+                                        </div>
+                                        <span class="text-xs font-extrabold text-[#2c7a7b] shrink-0">${already ? '이동' : '추가'}</span>
+                                    </button>
+                                `;
+                            }).join('')}
+                        </div>
+                    ` : '';
+
+                    return `
+                        <div class="py-1">
+                            <button type="button" onclick="window.toggleSlotAddOwner('${escapeHtml(g.ownerKey)}')"
+                                class="w-full py-3 flex items-center justify-between gap-2 text-left hover:opacity-85 transition">
+                                <div class="min-w-0">
+                                    <div class="text-sm font-extrabold text-[#262A2D] truncate">${escapeHtml(g.ownerName)}</div>
+                                    <div class="text-xs font-semibold text-slate-400 mt-0.5">${parts.join(' · ')}</div>
+                                </div>
+                                <i class="ph-bold ph-caret-down text-slate-400 shrink-0 transition-transform ${expanded ? 'rotate-180' : ''}"></i>
+                            </button>
+                            ${charListHtml}
+                        </div>
+                    `;
+                }).join('');
+
+                const emptySearchHtml = (q && !groups.length)
+                    ? '<div class="py-5 text-center text-xs font-semibold text-slate-400">검색 결과가 없습니다.</div>'
+                    : '';
+
+                const extHtml = `
+                    <div class="py-1">
+                        <button type="button" onclick="window.toggleSlotAddExternal()"
+                            class="w-full py-3 flex items-center justify-between gap-2 text-left hover:opacity-85 transition">
+                            <div class="min-w-0">
+                                <div class="text-sm font-extrabold text-[#262A2D]">외부 캐릭터</div>
+                                <div class="text-xs font-semibold text-slate-400 mt-0.5">공대원이 아닌 캐릭터를 이름으로 추가합니다.</div>
+                            </div>
+                            <i class="ph-bold ph-caret-down text-slate-400 shrink-0 transition-transform ${state.slotAddExtOpen ? 'rotate-180' : ''}"></i>
+                        </button>
+                        ${state.slotAddExtOpen ? `
+                            <div class="pb-3 space-y-2">
+                                <input id="slot-add-ext-name" type="text" maxlength="20" placeholder="외부 캐릭터 이름 입력"
+                                    onkeydown="if(event.key==='Enter'){ event.preventDefault(); window.addExternalToSlot(); }"
+                                    class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 bg-slate-50/70 focus:bg-white focus:border-[#2c7a7b] focus:outline-none text-xs sm:text-sm font-bold">
+                                <div class="flex items-center gap-2">
+                                    <select onchange="window.onSlotAddExtRoleChange(this.value)"
+                                        class="px-3 py-2 rounded-xl border border-slate-200 bg-white text-xs font-bold text-[#262A2D] focus:border-[#2c7a7b] focus:outline-none">
+                                        <option value="딜러" ${state.slotAddExtRole === '딜러' ? 'selected' : ''}>딜러</option>
+                                        <option value="서폿" ${state.slotAddExtRole === '서폿' ? 'selected' : ''}>서폿</option>
+                                    </select>
+                                    <select onchange="window.onSlotAddExtProfChange(this.value)"
+                                        class="px-3 py-2 rounded-xl border border-slate-200 bg-white text-xs font-bold text-[#262A2D] focus:border-[#2c7a7b] focus:outline-none">
+                                        ${PROFICIENCY_OPTIONS.map(p => `<option value="${p}" ${state.slotAddExtProf === p ? 'selected' : ''}>${p}</option>`).join('')}
+                                    </select>
+                                    <button type="button" onclick="window.addExternalToSlot()"
+                                        class="flex-1 py-2 rounded-xl bg-[#2c7a7b] hover:bg-[#236465] text-white text-xs font-extrabold transition">
+                                        추가하기
+                                    </button>
+                                </div>
+                            </div>
+                        ` : ''}
+                    </div>
+                `;
+
+                body.innerHTML = groupsHtml + emptySearchHtml + extHtml;
+            }
 
             window.removeSlotMember = function (schedId, slotIdx) {
                 const s = (state.roomData?.schedules || []).find(x => x.id === schedId);
