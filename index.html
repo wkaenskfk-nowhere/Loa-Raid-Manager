@@ -233,7 +233,7 @@
         </header>
 
         <!-- 메인 콘텐츠 래퍼 -->
-        <main class="flex-1 w-full max-w-7xl mx-auto px-3 sm:px-5 py-4 sm:py-6 pb-24">
+        <main class="flex-1 w-full max-w-7xl mx-auto px-3 sm:px-5 pt-4 sm:pt-6 pb-28" style="padding-bottom: calc(6rem + env(safe-area-inset-bottom, 0px));">
 
             <!-- ==================== TAB 0: 홈 대시보드 (#tab-home) ==================== -->
             <section id="tab-home" class="max-w-2xl mx-auto space-y-4">
@@ -319,7 +319,7 @@
                         class="hidden fixed inset-0 z-50 bg-slate-900/40 backdrop-blur-[2px] lg:hidden"></div>
 
                     <aside id="sched-side-panel"
-                        class="hidden fixed inset-x-3 top-4 bottom-4 z-50 lg:static lg:inset-auto lg:z-auto lg:w-[54%] xl:w-[56%] shrink-0 bg-white border border-slate-200 rounded-3xl lg:rounded-2xl shadow-xl lg:shadow-xs flex-col overflow-hidden max-h-[calc(100vh-2rem)] lg:max-h-[calc(100vh-6rem)] lg:sticky lg:top-[4.75rem]">
+                        class="hidden fixed inset-x-3 top-4 bottom-4 z-50 lg:static lg:inset-auto lg:z-auto lg:w-[54%] xl:w-[56%] shrink-0 bg-white border border-slate-200 rounded-3xl lg:rounded-2xl shadow-xl lg:shadow-xs flex-col overflow-hidden max-h-[calc(100vh-2rem)] lg:max-h-[calc(100vh-10rem)] lg:sticky lg:top-[4.75rem]">
                         <div class="px-5 py-4 border-b border-slate-100 flex items-center justify-between shrink-0">
                             <h3 id="sched-panel-title" class="text-lg font-extrabold text-[#262A2D]">레이드 등록</h3>
                             <button type="button" onclick="window.closeSchedulePanel()" title="닫기"
@@ -404,7 +404,7 @@
                     </aside>
 
                     <aside id="sched-detail-panel"
-                        class="hidden fixed inset-x-3 top-4 bottom-4 z-50 lg:static lg:inset-auto lg:z-auto lg:w-[54%] xl:w-[56%] shrink-0 bg-white border border-slate-200 rounded-3xl lg:rounded-2xl shadow-xl lg:shadow-xs flex-col overflow-hidden max-h-[calc(100vh-2rem)] lg:max-h-[calc(100vh-6rem)] lg:sticky lg:top-[4.75rem]">
+                        class="hidden fixed inset-x-3 top-4 bottom-4 z-50 lg:static lg:inset-auto lg:z-auto lg:w-[54%] xl:w-[56%] shrink-0 bg-white border border-slate-200 rounded-3xl lg:rounded-2xl shadow-xl lg:shadow-xs flex-col overflow-hidden max-h-[calc(100vh-2rem)] lg:max-h-[calc(100vh-10rem)] lg:sticky lg:top-[4.75rem]">
                         <div id="sched-detail-body" class="p-5 space-y-5 overflow-y-auto custom-scroll flex-1"></div>
                         <div class="p-3.5 border-t border-slate-100 bg-white flex items-center gap-2 shrink-0">
                             <input id="sched-comment-input" type="text" maxlength="200" placeholder="공대에 남길 말"
@@ -510,7 +510,7 @@
                         class="hidden fixed inset-0 z-50 bg-slate-900/40 backdrop-blur-[2px] lg:hidden"></div>
 
                     <aside id="char-detail-panel"
-                        class="hidden lg:flex fixed inset-x-3 top-4 bottom-4 z-50 lg:static lg:inset-auto lg:z-auto lg:w-[46%] xl:w-[45%] shrink-0 bg-white border border-slate-200 rounded-3xl lg:rounded-2xl shadow-xl lg:shadow-xs flex-col overflow-hidden max-h-[calc(100vh-2rem)] lg:max-h-[calc(100vh-6rem)] lg:sticky lg:top-[4.75rem]">
+                        class="hidden lg:flex fixed inset-x-3 top-4 bottom-4 z-50 lg:static lg:inset-auto lg:z-auto lg:w-[46%] xl:w-[45%] shrink-0 bg-white border border-slate-200 rounded-3xl lg:rounded-2xl shadow-xl lg:shadow-xs flex-col overflow-hidden max-h-[calc(100vh-2rem)] lg:max-h-[calc(100vh-10rem)] lg:sticky lg:top-[4.75rem]">
                         <div id="char-detail-body" class="p-5 space-y-5 overflow-y-auto custom-scroll flex-1"></div>
                     </aside>
                 </div>
@@ -648,7 +648,7 @@
         </main>
 
         <!-- 하단 고정 내비게이션 바 -->
-        <nav aria-label="메인 메뉴" class="fixed bottom-0 inset-x-0 z-40 bg-white/95 backdrop-blur border-t border-slate-200 shadow-[0_-2px_12px_rgba(15,23,42,0.04)]">
+        <nav aria-label="메인 메뉴" class="fixed bottom-0 inset-x-0 z-40 bg-white/95 backdrop-blur border-t border-slate-200 shadow-[0_-2px_12px_rgba(15,23,42,0.04)]" style="padding-bottom: env(safe-area-inset-bottom, 0px);">
             <div class="max-w-2xl mx-auto grid grid-cols-5 h-16 px-1">
                 <button type="button" data-tab="home" onclick="window.switchMainTab('home')"
                     class="bottom-tab-btn flex flex-col items-center justify-center gap-1 text-slate-400 transition">
