@@ -22,9 +22,15 @@
             --kloa-teal-dark: #1b6e6d;
             --kloa-teal-soft: #eaf4f3;
             --kloa-ink: #262A2D;
+            --hdr-h: 3.75rem;
+            --nav-h: 4.5rem;
         }
         * {
             box-sizing: border-box;
+        }
+        html {
+            scroll-padding-top: calc(var(--hdr-h, 3.75rem) + 0.75rem);
+            scroll-padding-bottom: calc(var(--nav-h, 4.5rem) + 2.5rem + env(safe-area-inset-bottom, 0px));
         }
         body {
             font-family: 'Pretendard', 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
@@ -33,7 +39,26 @@
             margin: 0;
             padding: 0;
             -webkit-font-smoothing: antialiased;
-            overflow-x: hidden;
+            overflow-x: clip;
+        }
+        /* 동적 하단·상단 바 높이 연동 (글꼴 150% 확대 시 하단 잘림 방지) */
+        .app-main-pad {
+            padding-bottom: calc(var(--nav-h, 4.5rem) + 2.75rem + env(safe-area-inset-bottom, 0px));
+        }
+        .app-nav-safe {
+            padding-bottom: calc(0.375rem + env(safe-area-inset-bottom, 0px));
+        }
+        .app-toast-pos {
+            bottom: calc(var(--nav-h, 4.5rem) + 0.75rem + env(safe-area-inset-bottom, 0px));
+        }
+        .app-sticky-panel {
+            max-height: calc(100dvh - 1.5rem);
+        }
+        @media (min-width: 1024px) {
+            .app-sticky-panel {
+                top: calc(var(--hdr-h, 3.75rem) + 0.75rem);
+                max-height: calc(100dvh - var(--hdr-h, 3.75rem) - var(--nav-h, 4.5rem) - 2rem);
+            }
         }
         .tabular-nums {
             font-variant-numeric: tabular-nums;
@@ -104,7 +129,7 @@
         }
     </style>
 </head>
-<body class="min-h-screen bg-[#f4f6f8] text-[#262A2D]">
+<body class="min-h-[100dvh] bg-[#f4f6f8] text-[#262A2D]">
 
     <!-- ==================== 로비 화면 (#lobby-screen) ==================== -->
     <div id="lobby-screen" class="min-h-screen flex items-center justify-center p-4 sm:p-6">
@@ -193,10 +218,10 @@
     </div>
 
     <!-- ==================== 메인 앱 화면 (#app-screen) ==================== -->
-    <div id="app-screen" class="hidden min-h-screen flex-col">
+    <div id="app-screen" class="hidden min-h-[100dvh] flex-col">
         <!-- 상단 고정 헤더 -->
-        <header class="sticky top-0 z-40 bg-white/95 backdrop-blur border-b border-slate-200">
-            <div class="max-w-7xl mx-auto px-3 sm:px-5 h-14 flex items-center justify-between gap-2">
+        <header id="app-header" class="sticky top-0 z-40 bg-white/95 backdrop-blur border-b border-slate-200">
+            <div class="max-w-7xl mx-auto px-3 sm:px-5 min-h-[3.5rem] py-2 flex items-center justify-between gap-2">
                 <!-- 좌측: 브랜드/공대방 타이틀 (누르면 홈 화면) -->
                 <button type="button" onclick="window.switchMainTab('home')" title="홈 화면으로 이동"
                     class="flex items-center gap-2.5 min-w-0 text-left group">
@@ -206,12 +231,12 @@
                     <div class="min-w-0">
                         <div class="flex items-center gap-1.5">
                             <span id="hdr-room-name" class="text-base sm:text-lg font-extrabold tracking-tight text-[#1b6e6d] truncate">공대방</span>
-                            <span id="hdr-sync-badge" class="hidden sm:inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-extrabold bg-slate-100 text-slate-500 shrink-0">
+                            <span id="hdr-sync-badge" class="hidden sm:inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-extrabold bg-slate-100 text-slate-500 shrink-0 whitespace-nowrap">
                                 <span class="w-1.5 h-1.5 rounded-full bg-slate-400"></span>
                                 로컬 저장
                             </span>
                         </div>
-                        <div class="text-[11px] text-slate-400 font-semibold truncate -mt-0.5">
+                        <div class="text-[11px] text-slate-400 font-semibold truncate">
                             <span id="hdr-room-code" class="tabular-nums">CODE</span> · <span id="hdr-nickname">모험가</span>
                         </div>
                     </div>
@@ -220,25 +245,25 @@
                 <!-- 우측: 초대 코드 복사 & 로비(공대방 전환) -->
                 <div class="flex items-center gap-1.5 shrink-0">
                     <button type="button" onclick="window.copyInviteCode()" title="초대 코드 복사"
-                        class="px-2.5 sm:px-3 py-2 rounded-xl border border-slate-200 bg-white hover:bg-slate-50 text-xs font-extrabold text-slate-700 flex items-center gap-1.5 transition">
+                        class="px-2.5 sm:px-3 py-2 rounded-xl border border-slate-200 bg-white hover:bg-slate-50 text-xs font-extrabold text-slate-700 flex items-center gap-1.5 whitespace-nowrap transition">
                         <i class="ph-bold ph-copy text-sm text-[#2c7a7b]"></i>
                         <span class="hidden sm:inline">코드 복사</span>
                     </button>
                     <button type="button" onclick="window.returnToLobby()" title="공대방 로비로 이동"
-                        class="w-9 h-9 rounded-xl border border-slate-200 bg-white hover:bg-slate-50 text-slate-600 hover:text-[#1b6e6d] flex items-center justify-center transition">
+                        class="w-9 h-9 rounded-xl border border-slate-200 bg-white hover:bg-slate-50 text-slate-600 hover:text-[#1b6e6d] flex items-center justify-center shrink-0 transition">
                         <i class="ph-bold ph-user-circle text-lg"></i>
                     </button>
                 </div>
             </div>
         </header>
 
-        <!-- 메인 콘텐츠 래퍼 -->
-        <main class="flex-1 w-full max-w-7xl mx-auto px-3 sm:px-5 pt-4 sm:pt-6 pb-28" style="padding-bottom: calc(6rem + env(safe-area-inset-bottom, 0px));">
+        <!-- 메인 콘텐츠 래퍼 (sm:py-6가 pb-24를 덮어쓰던 문제 제거) -->
+        <main class="flex-1 w-full max-w-7xl mx-auto px-3 sm:px-5 pt-4 sm:pt-6 app-main-pad">
 
             <!-- ==================== TAB 0: 홈 대시보드 (#tab-home) ==================== -->
-            <section id="tab-home" class="max-w-2xl mx-auto space-y-4">
+            <section id="tab-home" class="max-w-3xl mx-auto space-y-3.5 sm:space-y-4">
                 <div class="px-1 pt-0.5 space-y-1">
-                    <h1 id="home-date-title" class="text-2xl sm:text-[26px] font-extrabold tracking-tight text-[#262A2D]">12월 31일 목요일</h1>
+                    <h1 id="home-date-title" class="text-xl sm:text-2xl font-extrabold tracking-tight text-[#262A2D]">12월 31일 목요일</h1>
                     <div class="flex flex-wrap items-center gap-x-2.5 gap-y-1 text-xs sm:text-sm font-semibold text-slate-500">
                         <span class="inline-flex items-center gap-1 tabular-nums">
                             <i class="ph ph-clock text-sm text-slate-400"></i>
@@ -246,7 +271,7 @@
                         </span>
                         <span class="text-slate-300">|</span>
                         <button type="button" onclick="window.switchMainTab('homework')"
-                            class="inline-flex items-center gap-0.5 hover:underline">
+                            class="inline-flex items-center gap-0.5 hover:underline whitespace-nowrap">
                             <span>주간 레이드</span>
                             <span id="home-rem-raid-label" class="font-extrabold text-[#1b6e6d] tabular-nums ml-0.5">0개 남음</span>
                             <i class="ph-bold ph-caret-right text-xs text-[#1b6e6d]"></i>
@@ -254,9 +279,9 @@
                     </div>
                 </div>
 
-                <div id="home-raid-card" class="bg-white border border-slate-200/90 rounded-3xl p-5 shadow-xs space-y-4"></div>
-                <div id="home-schedule-card" class="bg-white border border-slate-200/90 rounded-3xl p-5 shadow-xs space-y-4"></div>
-                <div id="home-party-card" class="bg-white border border-slate-200/90 rounded-3xl p-5 shadow-xs space-y-4"></div>
+                <div id="home-raid-card" class="bg-white border border-slate-200/90 rounded-3xl p-4 sm:p-5 shadow-xs space-y-3.5 sm:space-y-4"></div>
+                <div id="home-schedule-card" class="bg-white border border-slate-200/90 rounded-3xl p-4 sm:p-5 shadow-xs space-y-3.5 sm:space-y-4"></div>
+                <div id="home-party-card" class="bg-white border border-slate-200/90 rounded-3xl p-4 sm:p-5 shadow-xs space-y-3.5 sm:space-y-4"></div>
             </section>
 
             <!-- ==================== TAB 1: 일정 (#tab-schedule) ==================== -->
@@ -319,7 +344,7 @@
                         class="hidden fixed inset-0 z-50 bg-slate-900/40 backdrop-blur-[2px] lg:hidden"></div>
 
                     <aside id="sched-side-panel"
-                        class="hidden fixed inset-x-3 top-4 bottom-4 z-50 lg:static lg:inset-auto lg:z-auto lg:w-[54%] xl:w-[56%] shrink-0 bg-white border border-slate-200 rounded-3xl lg:rounded-2xl shadow-xl lg:shadow-xs flex-col overflow-hidden max-h-[calc(100vh-2rem)] lg:max-h-[calc(100vh-10rem)] lg:sticky lg:top-[4.75rem]">
+                        class="hidden fixed inset-x-3 top-4 bottom-4 z-50 lg:static lg:inset-auto lg:z-auto lg:w-[54%] xl:w-[56%] shrink-0 bg-white border border-slate-200 rounded-3xl lg:rounded-2xl shadow-xl lg:shadow-xs flex-col overflow-hidden app-sticky-panel lg:sticky">
                         <div class="px-5 py-4 border-b border-slate-100 flex items-center justify-between shrink-0">
                             <h3 id="sched-panel-title" class="text-lg font-extrabold text-[#262A2D]">레이드 등록</h3>
                             <button type="button" onclick="window.closeSchedulePanel()" title="닫기"
@@ -341,20 +366,20 @@
                                 <div id="sched-raid-pills" class="flex flex-wrap gap-1.5"></div>
                             </div>
 
-                            <div class="grid grid-cols-12 gap-2">
-                                <div class="col-span-6 space-y-1.5">
+                            <div class="grid grid-cols-1 sm:grid-cols-12 gap-2">
+                                <div class="sm:col-span-6 space-y-1.5">
                                     <label for="sched-date" class="block text-xs font-extrabold text-slate-600">날짜</label>
                                     <select id="sched-date" onchange="window.onSchedDateOrTimeChange()"
                                         class="w-full px-3 py-2.5 rounded-xl border border-slate-200 bg-white focus:border-[#2c7a7b] focus:outline-none text-xs font-bold text-[#262A2D]">
                                     </select>
                                 </div>
-                                <div class="col-span-3 space-y-1.5">
+                                <div class="sm:col-span-3 space-y-1.5">
                                     <label for="sched-time-start" class="block text-xs font-extrabold text-slate-600">시작</label>
                                     <select id="sched-time-start" onchange="window.onSchedStartTimeChange()"
                                         class="w-full px-2.5 py-2.5 rounded-xl border border-slate-200 bg-white focus:border-[#2c7a7b] focus:outline-none text-xs font-bold text-[#262A2D] tabular-nums">
                                     </select>
                                 </div>
-                                <div class="col-span-3 space-y-1.5">
+                                <div class="sm:col-span-3 space-y-1.5">
                                     <label for="sched-time-end" class="block text-xs font-extrabold text-slate-600">종료</label>
                                     <select id="sched-time-end" onchange="window.onSchedDateOrTimeChange()"
                                         class="w-full px-2.5 py-2.5 rounded-xl border border-slate-200 bg-white focus:border-[#2c7a7b] focus:outline-none text-xs font-bold text-[#262A2D] tabular-nums">
@@ -404,7 +429,7 @@
                     </aside>
 
                     <aside id="sched-detail-panel"
-                        class="hidden fixed inset-x-3 top-4 bottom-4 z-50 lg:static lg:inset-auto lg:z-auto lg:w-[54%] xl:w-[56%] shrink-0 bg-white border border-slate-200 rounded-3xl lg:rounded-2xl shadow-xl lg:shadow-xs flex-col overflow-hidden max-h-[calc(100vh-2rem)] lg:max-h-[calc(100vh-10rem)] lg:sticky lg:top-[4.75rem]">
+                        class="hidden fixed inset-x-3 top-4 bottom-4 z-50 lg:static lg:inset-auto lg:z-auto lg:w-[54%] xl:w-[56%] shrink-0 bg-white border border-slate-200 rounded-3xl lg:rounded-2xl shadow-xl lg:shadow-xs flex-col overflow-hidden app-sticky-panel lg:sticky">
                         <div id="sched-detail-body" class="p-5 space-y-5 overflow-y-auto custom-scroll flex-1"></div>
                         <div class="p-3.5 border-t border-slate-100 bg-white flex items-center gap-2 shrink-0">
                             <input id="sched-comment-input" type="text" maxlength="200" placeholder="공대에 남길 말"
@@ -433,14 +458,14 @@
                         </button>
                     </div>
                     <button type="button" id="btn-hw-edit" onclick="window.openHwEditModal(null)"
-                        class="px-4 py-2 rounded-xl bg-white border border-slate-200 hover:border-[#2c7a7b] text-xs sm:text-sm font-extrabold text-[#262A2D] flex items-center gap-1.5 shadow-xs transition">
+                        class="px-4 py-2 rounded-xl bg-white border border-slate-200 hover:border-[#2c7a7b] text-xs sm:text-sm font-extrabold text-[#262A2D] flex items-center gap-1.5 shadow-xs whitespace-nowrap shrink-0 transition">
                         <i class="ph-bold ph-sliders-horizontal text-[#2c7a7b]"></i>
                         <span>편집</span>
                     </button>
                 </div>
 
                 <div id="hw-mine-panel" class="space-y-4">
-                    <div id="hw-summary-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3"></div>
+                    <div id="hw-summary-grid" class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-3"></div>
 
                     <div class="flex flex-wrap items-center justify-between gap-3">
                         <div class="flex flex-wrap items-center gap-1.5">
@@ -510,7 +535,7 @@
                         class="hidden fixed inset-0 z-50 bg-slate-900/40 backdrop-blur-[2px] lg:hidden"></div>
 
                     <aside id="char-detail-panel"
-                        class="hidden lg:flex fixed inset-x-3 top-4 bottom-4 z-50 lg:static lg:inset-auto lg:z-auto lg:w-[46%] xl:w-[45%] shrink-0 bg-white border border-slate-200 rounded-3xl lg:rounded-2xl shadow-xl lg:shadow-xs flex-col overflow-hidden max-h-[calc(100vh-2rem)] lg:max-h-[calc(100vh-10rem)] lg:sticky lg:top-[4.75rem]">
+                        class="hidden lg:flex fixed inset-x-3 top-4 bottom-4 z-50 lg:static lg:inset-auto lg:z-auto lg:w-[46%] xl:w-[45%] shrink-0 bg-white border border-slate-200 rounded-3xl lg:rounded-2xl shadow-xl lg:shadow-xs flex-col overflow-hidden app-sticky-panel lg:sticky">
                         <div id="char-detail-body" class="p-5 space-y-5 overflow-y-auto custom-scroll flex-1"></div>
                     </aside>
                 </div>
@@ -648,32 +673,32 @@
         </main>
 
         <!-- 하단 고정 내비게이션 바 -->
-        <nav aria-label="메인 메뉴" class="fixed bottom-0 inset-x-0 z-40 bg-white/95 backdrop-blur border-t border-slate-200 shadow-[0_-2px_12px_rgba(15,23,42,0.04)]" style="padding-bottom: env(safe-area-inset-bottom, 0px);">
-            <div class="max-w-2xl mx-auto grid grid-cols-5 h-16 px-1">
+        <nav id="app-bottom-nav" aria-label="메인 메뉴" class="fixed bottom-0 inset-x-0 z-40 bg-white/95 backdrop-blur border-t border-slate-200 shadow-[0_-2px_12px_rgba(15,23,42,0.04)] app-nav-safe">
+            <div class="max-w-3xl mx-auto grid grid-cols-5 min-h-[4rem] pt-1.5 px-1">
                 <button type="button" data-tab="home" onclick="window.switchMainTab('home')"
-                    class="bottom-tab-btn flex flex-col items-center justify-center gap-1 text-slate-400 transition">
+                    class="bottom-tab-btn flex flex-col items-center justify-center gap-1 py-1 text-slate-400 transition">
                     <i data-icon="house" class="ph ph-house text-[22px] leading-none"></i>
-                    <span class="text-[11px] font-bold leading-none">홈</span>
+                    <span class="text-[11px] font-bold leading-none whitespace-nowrap">홈</span>
                 </button>
                 <button type="button" data-tab="schedule" onclick="window.switchMainTab('schedule')"
-                    class="bottom-tab-btn flex flex-col items-center justify-center gap-1 text-slate-400 transition">
+                    class="bottom-tab-btn flex flex-col items-center justify-center gap-1 py-1 text-slate-400 transition">
                     <i data-icon="calendar-blank" class="ph ph-calendar-blank text-[22px] leading-none"></i>
-                    <span class="text-[11px] font-bold leading-none">일정</span>
+                    <span class="text-[11px] font-bold leading-none whitespace-nowrap">일정</span>
                 </button>
                 <button type="button" data-tab="homework" onclick="window.switchMainTab('homework')"
-                    class="bottom-tab-btn flex flex-col items-center justify-center gap-1 text-slate-400 transition">
+                    class="bottom-tab-btn flex flex-col items-center justify-center gap-1 py-1 text-slate-400 transition">
                     <i data-icon="clipboard-text" class="ph ph-clipboard-text text-[22px] leading-none"></i>
-                    <span class="text-[11px] font-bold leading-none">숙제</span>
+                    <span class="text-[11px] font-bold leading-none whitespace-nowrap">숙제</span>
                 </button>
                 <button type="button" data-tab="characters" onclick="window.switchMainTab('characters')"
-                    class="bottom-tab-btn flex flex-col items-center justify-center gap-1 text-slate-400 transition">
+                    class="bottom-tab-btn flex flex-col items-center justify-center gap-1 py-1 text-slate-400 transition">
                     <i data-icon="users" class="ph ph-users text-[22px] leading-none"></i>
-                    <span class="text-[11px] font-bold leading-none">캐릭터</span>
+                    <span class="text-[11px] font-bold leading-none whitespace-nowrap">캐릭터</span>
                 </button>
                 <button type="button" data-tab="manage" onclick="window.switchMainTab('manage')"
-                    class="bottom-tab-btn flex flex-col items-center justify-center gap-1 text-slate-400 transition">
+                    class="bottom-tab-btn flex flex-col items-center justify-center gap-1 py-1 text-slate-400 transition">
                     <i data-icon="list" class="ph ph-list text-[22px] leading-none"></i>
-                    <span class="text-[11px] font-bold leading-none">전체</span>
+                    <span class="text-[11px] font-bold leading-none whitespace-nowrap">전체</span>
                 </button>
             </div>
         </nav>
@@ -681,7 +706,7 @@
 
     <!-- ==================== 숙제 편집 모달 (#modal-hw-edit · 레이드 전용) ==================== -->
     <div id="modal-hw-edit" class="hidden fixed inset-0 z-50 bg-slate-900/45 backdrop-blur-[2px] items-center justify-center p-3 sm:p-4">
-        <div class="w-full max-w-lg bg-white border border-slate-200 rounded-3xl shadow-xl overflow-hidden flex flex-col max-h-[90vh]">
+        <div class="w-full max-w-lg bg-white border border-slate-200 rounded-3xl shadow-xl overflow-hidden flex flex-col max-h-[90dvh]">
             <div class="px-5 py-4 border-b border-slate-100 flex items-center justify-between gap-3 shrink-0">
                 <div class="flex items-center gap-3 min-w-0">
                     <div id="hw-edit-emblem" class="shrink-0"></div>
@@ -714,7 +739,7 @@
 
     <!-- ==================== + 캐릭터 등록 모달 (#modal-char-register) ==================== -->
     <div id="modal-char-register" class="hidden fixed inset-0 z-50 bg-slate-900/45 backdrop-blur-[2px] items-center justify-center p-3 sm:p-4">
-        <div class="w-full max-w-lg bg-white border border-slate-200 rounded-3xl shadow-xl overflow-hidden flex flex-col max-h-[90vh]">
+        <div class="w-full max-w-lg bg-white border border-slate-200 rounded-3xl shadow-xl overflow-hidden flex flex-col max-h-[90dvh]">
             <div class="px-5 py-4 border-b border-slate-100 flex items-center justify-between shrink-0">
                 <div>
                     <h3 class="text-base font-extrabold text-[#262A2D]">캐릭터 등록</h3>
@@ -790,7 +815,7 @@
                         <span id="reg-toggle-all-label">전체 선택</span>
                     </button>
                 </div>
-                <div id="reg-search-results" class="space-y-1.5 max-h-64 overflow-y-auto custom-scroll pr-0.5"></div>
+                <div id="reg-search-results" class="space-y-1.5 max-h-[42dvh] overflow-y-auto custom-scroll pr-0.5"></div>
             </div>
 
             <div class="p-4 border-t border-slate-100 bg-white flex items-center justify-between gap-2 shrink-0">
@@ -823,7 +848,7 @@
     </div>
 
     <!-- ==================== 토스트 컨테이너 ==================== -->
-    <div id="toast-box" class="hidden fixed bottom-20 left-1/2 -translate-x-1/2 z-[100] px-4 py-2.5 rounded-2xl shadow-lg text-xs sm:text-sm font-extrabold text-white bg-[#262A2D] toast-anim"></div>
+    <div id="toast-box" class="hidden fixed app-toast-pos left-1/2 -translate-x-1/2 z-[100] max-w-[calc(100vw-2rem)] text-center px-4 py-2.5 rounded-2xl shadow-lg text-xs sm:text-sm font-extrabold text-white bg-[#262A2D] toast-anim"></div>
 
     <!-- ==================== 앱 로직 스크립트 ==================== -->
     <script>
@@ -942,7 +967,7 @@
                 const box = byId('toast-box');
                 if (!box) return;
                 box.textContent = msg;
-                box.className = 'fixed bottom-20 left-1/2 -translate-x-1/2 z-[100] px-4 py-2.5 rounded-2xl shadow-lg text-xs sm:text-sm font-extrabold text-white toast-anim ' +
+                box.className = 'fixed app-toast-pos left-1/2 -translate-x-1/2 z-[100] max-w-[calc(100vw-2rem)] text-center px-4 py-2.5 rounded-2xl shadow-lg text-xs sm:text-sm font-extrabold text-white toast-anim ' +
                     (type === 'error' ? 'bg-rose-600' : type === 'warn' ? 'bg-amber-600' : 'bg-[#262A2D]');
                 box.classList.remove('hidden');
                 if (toastTimer) clearTimeout(toastTimer);
@@ -951,14 +976,80 @@
                 }, 2600);
             }
 
+            // 헤더·하단 내비게이션 실제 높이를 CSS 변수에 반영해 글꼴 확대 비율에 자동 대응
+            function syncLayoutMetrics() {
+                try {
+                    const root = document.documentElement;
+                    const hdr = byId('app-header');
+                    const nav = byId('app-bottom-nav');
+                    if (hdr) {
+                        const hh = Math.ceil(hdr.getBoundingClientRect().height);
+                        if (hh > 0) root.style.setProperty('--hdr-h', hh + 'px');
+                    }
+                    if (nav) {
+                        const nh = Math.ceil(nav.getBoundingClientRect().height);
+                        if (nh > 0) root.style.setProperty('--nav-h', nh + 'px');
+                    }
+                } catch (_e) {}
+            }
+
+            let layoutObserver = null;
+            function bindLayoutMetricsObserver() {
+                syncLayoutMetrics();
+                window.addEventListener('resize', syncLayoutMetrics, { passive: true });
+                window.addEventListener('load', syncLayoutMetrics, { passive: true });
+                try {
+                    if (typeof window.ResizeObserver === 'function' && !layoutObserver) {
+                        layoutObserver = new window.ResizeObserver(() => syncLayoutMetrics());
+                        const hdr = byId('app-header');
+                        const nav = byId('app-bottom-nav');
+                        if (hdr) layoutObserver.observe(hdr);
+                        if (nav) layoutObserver.observe(nav);
+                    }
+                } catch (_e) {}
+            }
+
+            // ==================== 스토리지 키 & 공통 헬퍼 ====================
+            const LS_FB_CONFIG = 'loa_mgr_firebase_config_v1';
+            const LS_NICK = 'loa_mgr_nickname_v1';
+            const LS_USER_ID = 'loa_mgr_user_id_v1';
+            const LS_ACTIVE_ROOM = 'loa_mgr_active_room_v1';
+            const LS_RECENT_ROOMS = 'loa_mgr_recent_rooms_v1';
+            const LS_ROOM_PREFIX = 'loa_mgr_room_v1_';
+            const LS_API_KEY = 'loa_mgr_lostark_api_key_v1';
+            const LS_LAST_SEARCH = 'loa_mgr_last_search_v1';
+
+            function loadJsonLS(key, fallback) {
+                try {
+                    const raw = localStorage.getItem(key);
+                    if (!raw) return fallback;
+                    const parsed = JSON.parse(raw);
+                    return parsed == null ? fallback : parsed;
+                } catch (_e) {
+                    return fallback;
+                }
+            }
+
+            function saveJsonLS(key, value) {
+                try {
+                    localStorage.setItem(key, JSON.stringify(value));
+                } catch (_e) {}
+            }
+
+            // iFrame 환경에서도 동작하는 안전한 클립보드 복사
             function copyTextSafe(text) {
                 try {
                     const ta = document.createElement('textarea');
-                    ta.value = text;
+                    ta.value = String(text || '');
+                    ta.setAttribute('readonly', '');
                     ta.style.position = 'fixed';
+                    ta.style.top = '-9999px';
                     ta.style.left = '-9999px';
+                    ta.style.opacity = '0';
                     document.body.appendChild(ta);
+                    ta.focus();
                     ta.select();
+                    ta.setSelectionRange(0, ta.value.length);
                     const ok = document.execCommand('copy');
                     document.body.removeChild(ta);
                     return ok;
@@ -967,136 +1058,44 @@
                 }
             }
 
-            // ==================== 로스트아크 전직업 30종 개별 단색 직업 문양 (SVG) ====================
-            const CLASS_SVG_PATHS = {
-                '가디언나이트': '<path d="M35 9c10 1 18 9 19 19 1 12-8 23-20 25-9 1-17-3-21-10 4 2 9 2 13 0 6-3 10-9 10-16 0-5-2-9-6-11-4-2-9-1-12 2 2 1 5 2 6 4-4 1-8 0-11-2-1 4 1 8 4 10-5 0-9-4-9-9 0-7 6-12 13-12 3 0 6 1 8 3 1-2 3-3 6-3z"/><circle cx="24" cy="21" r="2" fill="#ffffff"/><path d="M44 15l6-4-2 7 6 2-6 4" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" fill="none"/>',
-                '워로드': '<path d="M32 7l4 5 10-3-2 7c5 1 9 5 10 10-3-1-6 0-8 2v4c0 11-6.5 19-14 25-7.5-6-14-14-14-25v-4c-2-2-5-3-8-2 1-5 5-9 10-10l-2-7 10 3 4-5zm0 11l-9 4v9c0 7.5 3.8 13.5 9 18 5.2-4.5 9-10.5 9-18v-9l-9-4z"/><path d="M32 20v23M25 27l7-4 7 4" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" fill="none"/>',
-                '디스트로이어': '<path d="M15 13h34l5 11-9 7H19l-9-7 5-11zM28 33h8v22h-8z"/><path d="M10 29l9 5-4 12c-5-4-7-10-5-17zm44 0l-9 5 4 12c5-4 7-10 5-17z"/><path d="M24 19h16M32 15v12" stroke="#ffffff" stroke-width="2.4" stroke-linecap="round" fill="none"/>',
-                '버서커': '<path d="M32 7l5 10v28h-10V17L32 7zM22 44h20v4H22zM29 48h6v9h-6z"/><path d="M11 16c4 8 8 13 13 15l-2 5c-8-3-12-10-11-20zm42 0c-4 8-8 13-13 15l2 5c8-3 12-10 11-20z"/>',
-                '홀리나이트': '<path d="M32 8l3.5 9v38h-7V17L32 8z"/><path d="M10 20c8 0 15 3 18 8h-8c-4-2-7-4-10-8zm44 0c-8 0-15 3-18 8h8c4-2 7-4 10-8z"/><path d="M13 29c6 1 12 3 15 7h-7c-3-1-6-4-8-7zm38 0c-6 1-12 3-15 7h7c3-1 6-4 8-7z"/><path d="M23 23h18v4H23z"/>',
-                '슬레이어': '<path d="M47 9l-5 14-15 15-4-4 15-15 9-10zM21 37l6 6-7 9-5-5 6-10z"/><path d="M15 13c5 2 10 6 12 12l-4 4c-6-2-9-8-8-16zm35 37c-6-1-11-4-14-10l4-4c6 2 9 7 10 14z"/>',
-                '발키리': '<path d="M47 11l-7 14-14 14-4-4 14-14 11-10zM19 39l6 6-7 7-4-4 5-9z"/><path d="M15 24c4-7 12-11 20-10-6 3-10 8-11 14-3-1-6-2-9-4zm34 15c-4 7-12 11-20 10 6-3 10-8 11-14 3 1 6 2 9 4z"/><path d="M17 17c5 3 9 7 11 12" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" fill="none"/>',
-                '브레이커': '<circle cx="32" cy="32" r="21" stroke="currentColor" stroke-width="3.4" fill="none" stroke-dasharray="96 18"/><path d="M22 28c0-3 2-5 5-5h10c3 0 5 2 5 5v9c0 4-3 7-7 7h-6c-4 0-7-3-7-7v-9z"/><path d="M26 23v8M31 22v9M36 22v9M40 24v7" stroke="#ffffff" stroke-width="2" stroke-linecap="round"/>',
-                '스트라이커': '<path d="M32 9c12 0 21 9 21 21 0 9-5 16-13 19l4-10c4-4 4-11 0-16-4-5-11-6-17-3l-5-7c3-3 6-4 10-4zM14 25l8 10-3 8 11-2-6 13c-10-3-16-14-12-25l2-4z"/>',
-                '배틀마스터': '<path d="M35 10c-9 1-16 8-17 17-1 6 2 11 7 13 3 1 7 0 9-3-4 6-11 8-17 4-4-3-6-8-5-13-4 7-2 17 5 22 7 6 18 6 25 0 7-6 9-16 5-24-3-6-8-10-14-11 4 4 5 10 2 14-3 4-8 6-12 4 5 0 9-3 10-7 1-4-1-8-5-10 3-2 7-2 10 0-1-3-2-5-3-6z"/>',
-                '인파이터': '<path d="M12 22l12-8 6 8-8 10 8 8-6 10-12-8V22zm40 0l-12-8-6 8 8 10-8 8 6 10 12-8V22z"/><circle cx="32" cy="32" r="5"/>',
-                '기공사': '<circle cx="32" cy="30" r="7.5"/><path d="M32 10c4 5 6 9 6 13-2-2-4-3-6-3s-4 1-6 3c0-4 2-8 6-13zM12 29c6-3 11-2 15 1-2 2-3 4-3 7-5-1-9-4-12-8zm40 0c-6-3-11-2-15 1 2 2 3 4 3 7 5-1 9-4 12-8zM19 45c4-4 8-5 13-4 5-1 9 0 13 4-4 5-9 8-13 9-4-1-9-4-13-9z"/>',
-                '창술사': '<path d="M32 8l5 10-5 7-5-7 5-10zM14 49l15-19 4 3-15 19-4-3zm36 0L35 30l-4 3 15 19 4-3z"/><path d="M16 18l32 28M48 18L16 46" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" fill="none"/><circle cx="32" cy="32" r="4"/>',
-                '데빌헌터': '<path d="M12 22h16l5 5-4 4-5-3v10h-5V28h-7v-6zm40 0H36l-5 5 4 4 5-3v10h5V28h7v-6z"/><path d="M32 11l3 10 10 3-10 3-3 10-3-10-10-3 10-3 3-10z" opacity="0.28"/><path d="M24 47h16M32 39v14" stroke="currentColor" stroke-width="3" stroke-linecap="round" fill="none"/>',
-                '블래스터': '<circle cx="32" cy="32" r="18" stroke="currentColor" stroke-width="3" fill="none"/><path d="M32 8v10M32 46v10M8 32h10M46 32h10" stroke="currentColor" stroke-width="3.2" stroke-linecap="round"/><path d="M24 24h16v16H24z" transform="rotate(45 32 32)"/>',
-                '호크아이': '<path d="M11 23c8-7 17-9 26-4l16-6-7 13c5 4 7 10 5 17-5-5-11-7-18-6l-8 14-3-13c-7-2-10-8-11-15z"/>',
-                '스카우터': '<path d="M32 10l20 12-6 18-14 14-14-14-6-18 20-12zm0 9l-11 7 3 10 8 8 8-8 3-10-11-7z"/><circle cx="32" cy="31" r="4.5"/>',
-                '건슬링어': '<path d="M14 46l30-30 5 5-30 30-5-5zM15 20l14 4-3 6-6-2-2 7-5-2 2-13zm34 0l-14 4 3 6 6-2 2 7 5-2-2-13z"/><circle cx="32" cy="32" r="4"/>',
-                '트레이서': '<path d="M16 20c13-6 27 0 32 13 3 8 2 15-2 21-1-10-5-19-13-25-7-5-14-7-21-5l4-4z"/><path d="M16 20l26 30" stroke="currentColor" stroke-width="2" stroke-linecap="round" fill="none"/><path d="M14 50L50 14M40 14h10v10" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round" fill="none"/>',
-                '바드': '<path d="M21 10c14 0 24 9 24 22 0 11-7 20-18 23l-6-4V10zm6 7v29c7-2 11-7 11-14 0-8-4-14-11-15z"/><path d="M27 22h11M27 29h12M27 36h10" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" fill="none"/>',
-                '서머너': '<path d="M32 9c-9 4-15 12-15 22 0 9 6 17 15 21 9-4 15-12 15-21 0-10-6-18-15-22zm0 8c5 3 9 8 9 14 0 6-4 10-9 13-5-3-9-7-9-13 0-6 4-11 9-14z"/><circle cx="32" cy="31" r="4"/>',
-                '아르카나': '<path d="M24 12h16v34H24z" stroke="currentColor" stroke-width="2.8" fill="none"/><path d="M13 18l11-3v29l-7 2-4-28zm38 0l-11-3v29l7 2 4-28z" opacity="0.55"/><path d="M32 22l5 7-5 7-5-7 5-7z"/>',
-                '소서리스': '<path d="M32 8c6 6 10 12 10 18a10 10 0 1 1-20 0c0-6 4-12 10-18z"/><path d="M32 36v20M22 44h20" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" fill="none"/><circle cx="32" cy="24" r="3.5" fill="#ffffff"/>',
-                '블레이드': '<path d="M32 8l4 10v34h-8V18l4-10zM14 15l10 8-5 25-7-3 2-30zm36 0l-10 8 5 25 7-3-2-30z"/>',
-                '데모닉': '<path d="M14 12c2 10 8 16 18 16s16-6 18-16c4 10 2 22-7 28l-11 14-11-14c-9-6-11-18-7-28z"/><circle cx="32" cy="34" r="4.5" fill="#ffffff"/>',
-                '리퍼': '<path d="M14 14l16 12-4 5-12-17zm36 0L34 26l4 5 12-17zM16 49l13-16 4 3-13 16-4-3zm32 0L35 33l-4 3 13 16 4-3z"/><path d="M32 21l4 9-4 9-4-9 4-9z"/>',
-                '소울이터': '<path d="M46 11c-15-2-29 8-32 22-2 10 3 19 12 23-4-5-5-12-2-18 4-9 13-14 23-13-4 4-6 9-6 15 4-4 9-9 10-16 1-5-1-10-5-13z"/><path d="M18 49l26-26" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" fill="none"/><circle cx="39" cy="27" r="3"/>',
-                '차원술사': '<ellipse cx="32" cy="32" rx="23" ry="10" transform="rotate(-28 32 32)" stroke="currentColor" stroke-width="3" fill="none"/><circle cx="32" cy="32" r="14" stroke="currentColor" stroke-width="2.2" fill="none" stroke-dasharray="28 10"/><path d="M32 14l3.5 14.5L50 32l-14.5 3.5L32 50l-3.5-14.5L14 32l14.5-3.5L32 14z"/>',
-                '도화가': '<path d="M32 11a21 21 0 1 0 18 32" stroke="currentColor" stroke-width="4" stroke-linecap="round" fill="none"/><path d="M44 12l6 6-18 18-8 2 2-8 18-18z"/><circle cx="22" cy="42" r="3"/>',
-                '기상술사': '<path d="M32 11c13 0 22 8 23 19H9c1-11 10-19 23-19z"/><path d="M32 30v18c0 3-2.5 5.5-5.5 5.5S21 51 21 48" stroke="currentColor" stroke-width="3.4" stroke-linecap="round" fill="none"/><circle cx="32" cy="20" r="2.8" fill="#ffffff"/>',
-                '환수사': '<path d="M23 10c2 5 5 8 9 10 4-2 7-5 9-10 2 6 1 12-3 16 5 1 9 5 11 10-5-1-9 0-12 3v12l-5 5-5-5V39c-3-3-7-4-12-3 2-5 6-9 11-10-4-4-5-10-3-16z"/><path d="M32 24v21M26 31h12" stroke="#ffffff" stroke-width="2.4" stroke-linecap="round" fill="none"/>'
-            };
-
-            function getClassSvgPath(job) {
-                const j = String(job || '').trim();
-                if (CLASS_SVG_PATHS[j]) return CLASS_SVG_PATHS[j];
-                if (j.includes('용기사') || j.includes('가디언')) return CLASS_SVG_PATHS['가디언나이트'];
-                return CLASS_SVG_PATHS['가디언나이트'];
+            function getOrCreateUserId() {
+                try {
+                    let uid = localStorage.getItem(LS_USER_ID);
+                    if (!uid) {
+                        uid = makeId('user');
+                        localStorage.setItem(LS_USER_ID, uid);
+                    }
+                    return uid;
+                } catch (_e) {
+                    return 'local_user';
+                }
             }
 
-            const getClassEmblemHtml = (className, isRep, size) => {
-                const path = getClassSvgPath(className);
-                const boxCls = size === 'sm' ? 'w-8 h-8 rounded-lg' : size === 'md' ? 'w-10 h-10 rounded-xl' : size === 'xl' ? 'w-12 h-12 rounded-2xl' : 'w-11 h-11 rounded-xl';
-                const svgCls = size === 'sm' ? 'w-5 h-5' : size === 'md' ? 'w-6 h-6' : 'w-7 h-7';
-                const toneCls = isRep
-                    ? 'bg-[#eaf4f3] text-[#1b6e6d]'
-                    : 'bg-[#f1f5f9] text-[#334155]';
-                return '<div class="' + boxCls + ' ' + toneCls + ' flex items-center justify-center shrink-0" title="' + escapeHtml(className || '직업') + '">' +
-                    '<svg viewBox="0 0 64 64" fill="currentColor" class="' + svgCls + '" aria-hidden="true">' + path + '</svg>' +
-                    '</div>';
-            };
-
-            // ==================== 상수 & 2026.12 레이드 골드표 ====================
-            const DAYS_SHORT = ['일', '월', '화', '수', '목', '금', '토'];
+            // ==================== 날짜 · 시간 유틸리티 (수요일 주간 초기화 기준) ====================
             const DAYS_FULL = ['일요일', '월요일', '화요일', '수요일', '목요일', '금요일', '토요일'];
-            const PROFICIENCY_OPTIONS = ['숙련', '반숙', '클경', '트라이', '학원'];
-            const SUPPORT_CLASSES = ['바드', '홀리나이트', '도화가', '발키리'];
-            function isSupportClass(job) {
-                return SUPPORT_CLASSES.includes(String(job || '').trim());
-            }
-            const SCHED_DIFF_OPTIONS = ['노말', '하드', '마스터', '나이트메어'];
-            const SCHED_RAID_OPTIONS = [
-                { id: 'belgardin', label: '벨가 8인', name: '벨가르딘', size: 8, diffs: ['노말', '하드', '마스터', '나이트메어'] },
-                { id: 'serca', label: '세르카 4인', name: '세르카', size: 4, diffs: ['노말', '하드', '마스터', '나이트메어'] },
-                { id: 'horizon', label: '지평 4인', name: '지평의 성당', size: 4, diffs: ['노말', '하드', '마스터'] },
-                { id: 'kazeros_final', label: '종막 8인', name: '카제로스 종막', size: 8, diffs: ['노말', '하드'] },
-                { id: 'kazeros_act4', label: '4막 8인', name: '카제로스 4막', size: 8, diffs: ['노말', '하드'] }
-            ];
-
-            function getRaidsForDiff(diff) {
-                const list = SCHED_RAID_OPTIONS.filter(r => Array.isArray(r.diffs) && r.diffs.includes(diff));
-                return list.length ? list : SCHED_RAID_OPTIONS;
-            }
-
-            const DEFAULT_RAIDS = [
-                {
-                    id: 'belgardin',
-                    name: '벨가르딘',
-                    diffs: {
-                        '노말': { trade: 45000, bound: 0, more: 14000, minIlvl: 1700 },
-                        '하드': { trade: 58000, bound: 0, more: 18500, minIlvl: 1730 },
-                        '마스터': { trade: 66000, bound: 0, more: 21000, minIlvl: 1760 },
-                        '나이트메어': { trade: 75000, bound: 0, more: 24000, minIlvl: 1800 }
-                    }
-                },
-                {
-                    id: 'serca',
-                    name: '세르카',
-                    diffs: {
-                        '노말': { trade: 36000, bound: 9000, more: 11520, minIlvl: 1680 },
-                        '하드': { trade: 46000, bound: 11500, more: 14720, minIlvl: 1710 },
-                        '마스터': { trade: 54000, bound: 13500, more: 17280, minIlvl: 1740 },
-                        '나이트메어': { trade: 64000, bound: 16000, more: 20480, minIlvl: 1780 }
-                    }
-                },
-                {
-                    id: 'horizon',
-                    name: '지평의 성당',
-                    diffs: {
-                        '노말': { trade: 32000, bound: 0, more: 10240, minIlvl: 1660 },
-                        '하드': { trade: 41000, bound: 0, more: 13120, minIlvl: 1690 },
-                        '마스터': { trade: 50000, bound: 0, more: 16000, minIlvl: 1720 }
+            const DAYS_SHORT = ['일', '월', '화', '수', '목', '금', '토'];
+            const TIME_OPTIONS_10M = (function () {
+                const list = [];
+                for (let h = 0; h < 24; h++) {
+                    for (let m = 0; m < 60; m += 10) {
+                        list.push(String(h).padStart(2, '0') + ':' + String(m).padStart(2, '0'));
                     }
                 }
-            ];
-            const HW_DIFF_ORDER = ['노말', '하드', '마스터', '나이트메어'];
+                return list;
+            })();
 
-            const TIME_OPTIONS_10M = [];
-            for (let h = 0; h < 24; h++) {
-                for (let m = 0; m < 60; m += 10) {
-                    TIME_OPTIONS_10M.push(`${String(h).padStart(2, '0')}:${String(m).padStart(2, '0')}`);
-                }
-            }
-
-            // ==================== 날짜/시간 헬퍼 ====================
             function toDateKey(d) {
-                const y = d.getFullYear();
-                const m = String(d.getMonth() + 1).padStart(2, '0');
-                const day = String(d.getDate()).padStart(2, '0');
-                return `${y}-${m}-${day}`;
+                const dt = d instanceof Date && !Number.isNaN(d.getTime()) ? d : new Date();
+                return dt.getFullYear() + '-' +
+                    String(dt.getMonth() + 1).padStart(2, '0') + '-' +
+                    String(dt.getDate()).padStart(2, '0');
             }
 
-            function parseDateKey(str) {
-                const parts = String(str || '').split('-').map(Number);
-                if (parts.length === 3 && parts[0] > 2000) {
-                    return new Date(parts[0], parts[1] - 1, parts[2]);
-                }
-                return new Date();
+            function parseDateKey(key) {
+                const m = String(key || '').match(/^(\d{4})-(\d{2})-(\d{2})$/);
+                if (!m) return new Date();
+                const d = new Date(Number(m[1]), Number(m[2]) - 1, Number(m[3]));
+                return Number.isNaN(d.getTime()) ? new Date() : d;
             }
 
             function addDays(d, n) {
@@ -1105,75 +1104,162 @@
                 return out;
             }
 
-            function getResetWeekStart(refDate) {
-                const d = new Date(refDate.getFullYear(), refDate.getMonth(), refDate.getDate());
-                const dow = d.getDay();
-                const diff = (dow - 3 + 7) % 7;
-                d.setDate(d.getDate() - diff);
-                return d;
-            }
-
-            function timeToMins(t) {
-                const [h, m] = String(t || '00:00').split(':').map(Number);
-                return (h || 0) * 60 + (m || 0);
-            }
-
-            function addMinsToTime(t, delta) {
-                let total = timeToMins(t) + delta;
-                if (total >= 24 * 60) total = 23 * 60 + 50;
-                if (total < 0) total = 0;
-                const h = Math.floor(total / 60);
-                const m = Math.floor((total % 60) / 10) * 10;
-                return `${String(h).padStart(2, '0')}:${String(m).padStart(2, '0')}`;
-            }
-
-            function formatKoreanDateOption(d) {
-                return `${d.getMonth() + 1}월 ${d.getDate()}일 (${DAYS_SHORT[d.getDay()]})`;
+            function getResetWeekStart(d) {
+                const base = d instanceof Date && !Number.isNaN(d.getTime()) ? d : new Date();
+                const diff = (base.getDay() - 3 + 7) % 7;
+                return addDays(base, -diff);
             }
 
             function formatShortDayHeader(d, todayKey) {
-                const key = toDateKey(d);
-                const tomorrowKey = toDateKey(addDays(parseDateKey(todayKey), 1));
-                const sub = `${d.getMonth() + 1}월 ${d.getDate()}일 (${DAYS_SHORT[d.getDay()]})`;
-                if (key === todayKey) return { label: '오늘', sub };
-                if (key === tomorrowKey) return { label: '내일', sub };
-                return { label: DAYS_FULL[d.getDay()], sub: `${d.getMonth() + 1}월 ${d.getDate()}일` };
-            }
-
-            // ==================== 스토리지 키 & 앱 상태 ====================
-            const LS_USER_ID = 'loa_mgr_user_id_v1';
-            const LS_NICK = 'loa_mgr_nickname_v2';
-            const LS_ACTIVE_ROOM = 'loa_mgr_active_room_v2';
-            const LS_RECENT_ROOMS = 'loa_mgr_recent_rooms_v2';
-            const LS_ROOM_PREFIX = 'loa_mgr_room_data_v2_';
-            const LS_API_KEY = 'loa_mgr_api_key_v2';
-            const LS_LAST_SEARCH = 'loa_mgr_last_search_v2';
-            const LS_FB_CONFIG = 'loa_mgr_firebase_config_v1';
-
-            function loadJsonLS(key, fallback) {
-                try {
-                    const raw = localStorage.getItem(key);
-                    return raw ? JSON.parse(raw) : fallback;
-                } catch (_e) {
-                    return fallback;
+                const dKey = toDateKey(d);
+                const tomorrowKey = toDateKey(addDays(new Date(), 1));
+                const dateText = (d.getMonth() + 1) + '월 ' + d.getDate() + '일';
+                if (dKey === todayKey) {
+                    return { label: '오늘', sub: dateText + ' (' + DAYS_SHORT[d.getDay()] + ')' };
                 }
-            }
-
-            function saveJsonLS(key, val) {
-                try {
-                    localStorage.setItem(key, JSON.stringify(val));
-                } catch (_e) {}
-            }
-
-            function getOrCreateUserId() {
-                let uid = localStorage.getItem(LS_USER_ID);
-                if (!uid) {
-                    uid = makeId('usr');
-                    localStorage.setItem(LS_USER_ID, uid);
+                if (dKey === tomorrowKey) {
+                    return { label: '내일', sub: dateText + ' (' + DAYS_SHORT[d.getDay()] + ')' };
                 }
-                return uid;
+                return { label: DAYS_FULL[d.getDay()], sub: dateText };
             }
 
+            function formatKoreanDateOption(d) {
+                const dt = d instanceof Date && !Number.isNaN(d.getTime()) ? d : new Date();
+                return (dt.getMonth() + 1) + '월 ' + dt.getDate() + '일 (' + DAYS_SHORT[dt.getDay()] + ')';
+            }
+
+            function timeToMins(t) {
+                const parts = String(t || '20:00').split(':');
+                const h = parseInt(parts[0], 10);
+                const m = parseInt(parts[1], 10);
+                return (Number.isFinite(h) ? h : 0) * 60 + (Number.isFinite(m) ? m : 0);
+            }
+
+            function addMinsToTime(t, mins) {
+                const total = Math.max(0, Math.min(23 * 60 + 50, timeToMins(t) + mins));
+                const rounded = Math.round(total / 10) * 10;
+                const clamped = Math.max(0, Math.min(23 * 60 + 50, rounded));
+                const hh = String(Math.floor(clamped / 60)).padStart(2, '0');
+                const mm = String(clamped % 60).padStart(2, '0');
+                return hh + ':' + mm;
+            }
+
+            // ==================== 레이드 · 난이도 · 역할 상수 ====================
+            const HW_DIFF_ORDER = ['노말', '하드', '마스터', '나이트메어'];
+            const SCHED_DIFF_OPTIONS = ['노말', '하드', '마스터', '나이트메어'];
+            const PROFICIENCY_OPTIONS = ['숙련', '반숙', '클경', '트라이', '학원'];
+            const SUPPORT_CLASSES = ['바드', '홀리나이트', '도화가', '발키리'];
+
+            function isSupportClass(job) {
+                return SUPPORT_CLASSES.includes(String(job || '').trim());
+            }
+
+            // 주간 숙제 및 골드표 기본 레이드 정의 (기존 화면 합계 수치와 일치)
+            const DEFAULT_RAIDS = [
+                {
+                    id: 'belgardin',
+                    name: '벨가르딘',
+                    size: 8,
+                    diffs: {
+                        '노말': { minIlvl: 1700, trade: 0, bound: 45000, more: 10000 },
+                        '하드': { minIlvl: 1730, trade: 37000, bound: 21000, more: 14000 },
+                        '마스터': { minIlvl: 1760, trade: 50500, bound: 15500, more: 17000 },
+                        '나이트메어': { minIlvl: 1800, trade: 75000, bound: 0, more: 20000 }
+                    }
+                },
+                {
+                    id: 'serca',
+                    name: '세르카',
+                    size: 4,
+                    diffs: {
+                        '노말': { minIlvl: 1700, trade: 0, bound: 57500, more: 12000 },
+                        '하드': { minIlvl: 1730, trade: 42500, bound: 20000, more: 15000 },
+                        '마스터': { minIlvl: 1740, trade: 57000, bound: 10500, more: 18000 },
+                        '나이트메어': { minIlvl: 1790, trade: 80000, bound: 0, more: 22000 }
+                    }
+                },
+                {
+                    id: 'horizon',
+                    name: '지평의 성당',
+                    size: 4,
+                    diffs: {
+                        '노말': { minIlvl: 1700, trade: 0, bound: 30000, more: 8000 },
+                        '하드': { minIlvl: 1720, trade: 0, bound: 40000, more: 10000 },
+                        '마스터': { minIlvl: 1740, trade: 0, bound: 50000, more: 12000 }
+                    }
+                }
+            ];
+
+            // 일정 등록용 레이드 옵션 (난이도 클릭 시 지원 레이드만 자동 필터링)
+            const SCHED_RAID_OPTIONS = [
+                { id: 'belgardin', name: '벨가르딘', label: '벨가 8인', size: 8, diffs: ['노말', '하드', '마스터', '나이트메어'] },
+                { id: 'serca', name: '세르카', label: '세르카 4인', size: 4, diffs: ['노말', '하드', '마스터', '나이트메어'] },
+                { id: 'horizon', name: '지평의 성당', label: '지평 4인', size: 4, diffs: ['노말', '하드', '마스터'] },
+                { id: 'kazeros_final', name: '종막 카제로스', label: '종막 8인', size: 8, diffs: ['노말', '하드'] },
+                { id: 'kazeros_act4', name: '4막 아르모체', label: '4막 8인', size: 8, diffs: ['노말', '하드'] }
+            ];
+
+            function getRaidsForDiff(diff) {
+                const list = SCHED_RAID_OPTIONS.filter(function (r) {
+                    return r.diffs.includes(diff);
+                });
+                return list.length ? list : [SCHED_RAID_OPTIONS[0]];
+            }
+
+            // ==================== 전직업 31종 인라인 단색 문양 SVG ====================
+            const CLASS_SVG_PATHS = {
+                '디스트로이어': '<path d="M5 6h14v5h-5.5v8.5h-3V11H5V6zm-1.5 1h1v3h-1V7zm16 0h1v3h-1V7z"/>',
+                '워로드': '<path d="M12 3l8 3.2v5.4c0 4.6-3.4 8-8 9.4-4.6-1.4-8-4.8-8-9.4V6.2L12 3zm0 2.5L6.5 7.7v3.8c0 3.2 2.2 5.7 5.5 6.9 3.3-1.2 5.5-3.7 5.5-6.9V7.7L12 5.5zm-1.2 3h2.4l.8 4-2 2.2-2-2.2.8-4z"/>',
+                '버서커': '<path d="M18.8 3.5l1.7 1.7-9.6 9.6 2 2-1.4 1.4-2-2-3.3 3.3-1.7-1.7 3.3-3.3-2-2 1.4-1.4 2 2 9.6-9.6zM5 4l5.5 1.8-2.2 2.2L10 9.7 8.6 11 6.8 9.3 4.6 11.5 5 4z"/>',
+                '홀리나이트': '<path d="M11 3h2v6.5h5v2h-5V21h-2v-9.5H6v-2h5V3zm-6.5 4.5l3.5 1.5-1 1.6L4 9.5l.5-2zm15 0l.5 2-3 1.1-1-1.6 3.5-1.5z"/>',
+                '슬레이어': '<path d="M19.5 3.5L21 5l-9.2 10.2 2.4 2.4-1.4 1.4-2.4-2.4-4.2 3.8-1.6-1.6 3.8-4.2-2.4-2.4 1.4-1.4 2.4 2.4L19.5 3.5z"/>',
+                '발키리': '<path d="M12 2.5l1.2 6.8L19.5 7l-3.8 4.8H19l-5.2 2.6-.8 6.6h-2l-.8-6.6L5 11.8h3.3L4.5 7l6.3 2.3L12 2.5z"/>',
+                '스트라이커': '<path d="M12 3c4.2 0 7.6 3 8.1 7.1l-3.2 1-1.1-3.1-3.8-1.3-3.8 1.3-1.1 3.1-3.2-1C4.4 6 7.8 3 12 3zm-5 9.5h10l-1.5 7h-7L7 12.5zm3 2.2v2.6h4v-2.6h-4z"/>',
+                '브레이커': '<path d="M12 3a9 9 0 100 18 9 9 0 000-18zm0 2.5a6.5 6.5 0 110 13 6.5 6.5 0 010-13zm-3.5 4.2h7v3.4c0 1.4-.9 2.4-2.1 2.7L12 16.5l-1.4-.7a2.8 2.8 0 01-2.1-2.7V9.7zm1.5 1.4v1.8h1.2v-1.8H10zm2.8 0v1.8H14v-1.8h-1.2z"/>',
+                '배틀마스터': '<path d="M12 3c4.4 0 8 3.6 8 8 0 3.3-2 6.2-4.9 7.4L13.6 15a4.5 4.5 0 10-3.2 0l-1.5 3.4A8 8 0 0112 3zm0 5.2l2.4 2.8-2.4 5-2.4-5L12 8.2z"/>',
+                '인파이터': '<path d="M6.5 6.5h4.2l1.3 2 1.3-2h4.2l1.5 5-2.4 7H7.4l-2.4-7 1.5-5zm2.2 3.2l-.7 2.2 1.4 3.6h5.2l1.4-3.6-.7-2.2H8.7z"/>',
+                '기공사': '<path d="M12 3c1.6 2.1 2.5 4 2.5 5.8a2.5 2.5 0 11-5 0C9.5 7 10.4 5.1 12 3zm-7.5 8.5c2.6-.5 4.7.2 6.2 1.8a3.2 3.2 0 01-2.4 4.2c-1.8.2-3.3-1.4-3.8-6zm15 0c-.5 4.6-2 6.2-3.8 6a3.2 3.2 0 01-2.4-4.2c1.5-1.6 3.6-2.3 6.2-1.8zM12 13.5a2.3 2.3 0 110 4.6 2.3 2.3 0 010-4.6z"/>',
+                '창술사': '<path d="M18.2 3.2L20.8 5.8l-1.5 3.4-2-2-10.5 10.5-1.6-1.6L15.7 5.6l-2-2 4.5-.4zM5.2 16.5l2.3 2.3-3.2 2 .9-4.3z"/>',
+                '데빌헌터': '<path d="M4 9.5h11.5l1.5-2h3v3.2h-1.8l-.8 1.5H13l-1.8 6.8H8.4l1.7-6.8H6.5L5.2 14H3.5v-2.6l.5-1.9z"/>',
+                '블래스터': '<path d="M3.5 9h14l3-1.8v9.6l-3-1.8h-4.5l-1.6 4.5H8.5l1.5-4.5H3.5V9zm2 2v2h9v-2h-9z"/>',
+                '호크아이': '<path d="M12 3c4.7 0 8.5 3.8 8.5 8.5S16.7 20 12 20c-1.6 0-3.1-.4-4.4-1.2l1.8-2.3a5.6 5.6 0 10-2.6-4.8h2.5L6.2 16 3 11.7h2.4C5.4 6.9 8.3 3 12 3zm0 4.6l4 3.9-4 3.9-1.4-1.4 1.6-1.5H10v-2h2.2l-1.6-1.5L12 7.6z"/>',
+                '스카우터': '<path d="M12 4.5c4.6 0 8.5 2.9 10 7-1.5 4.1-5.4 7-10 7s-8.5-2.9-10-7c1.5-4.1 5.4-7 10-7zm0 2.5a4.5 4.5 0 100 9 4.5 4.5 0 000-9zm0 2a2.5 2.5 0 110 5 2.5 2.5 0 010-5z"/>',
+                '건슬링어': '<path d="M3.5 8h7.8l1.2-1.8h2.2v2.4H13l-.7 1.2H9.6L8.2 15H6.1l1.2-5.2H4.2L3.5 8zm8.6 3.5H20l-.7 1.8h-2.5l-1.2 5.2h-2.1l1.2-5.2h-2.6v-1.8z"/>',
+                '트레이서': '<path d="M18.5 4.2l1.3 1.3L14.9 10.4l2.8 4.4-2.1 1.3-2.5-3.9-2.2 2.2 3.9 2.5-1.3 2.1-4.4-2.8-2.9 2.9-1.3-1.3 2.9-2.9L5 10.5l2.1-1.3 2.5 3.9 2.2-2.2-3.9-2.5 1.3-2.1 4.4 2.8 4.9-4.9z"/>',
+                '바드': '<path d="M12 3l1.4 2.6c2.6.8 4.6 3.3 4.6 6.3 0 3.7-2.6 6.7-6 7.4V21h-1.8v-1.7c-3.4-.7-6-3.7-6-7.4 0-3 2-5.5 4.6-6.3L12 3zm-1.1 5.2v8.2a4.6 4.6 0 01-2.5-4.1c0-2 1.1-3.5 2.5-4.1zm2.2 0c1.4.6 2.5 2.1 2.5 4.1 0 1.8-1 3.4-2.5 4.1V8.2z"/>',
+                '서머너': '<path d="M12 3l2.2 4.8L19 10l-4.8 2.2L12 17l-2.2-4.8L5 10l4.8-2.2L12 3zm-1 14h2v4h-2v-4z"/>',
+                '아르카나': '<path d="M7 4h10a1.5 1.5 0 011.5 1.5v13A1.5 1.5 0 0117 20H7a1.5 1.5 0 01-1.5-1.5v-13A1.5 1.5 0 017 4zm5 3.6l-3 4.4 3 4.4 3-4.4-3-4.4z"/>',
+                '소서리스': '<path d="M12 2.8l1.6 4.6L18.2 9l-4.6 1.6L12 15.2l-1.6-4.6L5.8 9l4.6-1.6L12 2.8zm-6 13l1.2 1.8 2.3.4-2 1.3.4 2.2-1.9-1.1-1.9 1.1.4-2.2-2-1.3 2.3-.4L6 15.8zm12 0l1.2 1.8 2.3.4-2 1.3.4 2.2-1.9-1.1-1.9 1.1.4-2.2-2-1.3 2.3-.4L18 15.8z"/>',
+                '블레이드': '<path d="M18.5 3.5l1.6 1.6-7.6 10.6-1.6-1.6 7.6-10.6zm-4.6 1.2l1.4 1.4-6.9 9.5-1.4-1.4 6.9-9.5zm-4.2 1.8l1.2 1.2-5.3 7.3L4.4 13.8l5.3-7.3zM7 16.2l3.8 3.8-1.4 1.4L5.6 17.6 7 16.2z"/>',
+                '데모닉': '<path d="M6.2 4c.8 2.2 2.3 3.7 4.3 4.5-.8 1-1.2 2.2-1.2 3.5 0 3.2 2.6 5.8 5.7 6a7.5 7.5 0 01-6.5-1.2C5.2 14.3 4.2 9.4 6.2 4zm11.6 0c2 5.4 1 10.3-2.3 12.8a7.5 7.5 0 01-3.2 1.2c2.5-.8 4.4-3.1 4.4-6 0-1.3-.4-2.5-1.2-3.5 2-.8 3.5-2.3 4.3-4.5zM12 10.5l2 3-2 3-2-3 2-3z"/>',
+                '리퍼': '<path d="M19.5 4.5c-4.5-.8-9.5 1-12.5 5.2l-2.5 9.8 2-.5 1.8-6.4 4.2 1.4-1.2-3.2C13 8.1 16 6.8 19.5 6.8V4.5z"/>',
+                '소울이터': '<path d="M18.2 4.2A8.5 8.5 0 006.8 15.6c2.6 3.5 7.3 4.6 11.1 2.7a6.6 6.6 0 01-8.5-2.3 6.5 6.5 0 011.1-8.4 6.4 6.4 0 017.7-3.4zm-6.5 5.3l1.5 1.5-6.6 8.2-1.6-1.6 6.7-8.1z"/>',
+                '차원술사': '<path d="M12 6.2l1.1 3.1 3.1 1.1-3.1 1.1-1.1 3.1-1.1-3.1-3.1-1.1 3.1-1.1L12 6.2zm8.8 1.5c1.5 2.4-1.2 6.7-6 9.5s-10 3.2-11.6.8c-.9-1.4-.2-3.5 1.5-5.6l1.3 1.4c-1.1 1.2-1.4 2.4-1 3.1.9 1.4 4.9 1.1 8.8-1.2s6.3-5.4 5.4-6.8c-.4-.7-1.6-1-3.2-.8l-.6-1.8c2.6-.3 4.6.2 5.4 1.4z"/>',
+                '도화가': '<path d="M17.2 3.8l3 3-9.5 9.5-4.9 1.9 1.9-4.9 9.5-9.5zm-11.9 14c1.3 0 2.3.8 2.3 1.9 0 1-1.1 1.8-2.9 1.8-1.6 0-2.5-.7-2.5-.7s1.1-.6 1.5-1.5c.3-.8.8-1.5 1.6-1.5z"/>',
+                '기상술사': '<path d="M12 3.2c4.9 0 8.9 3.6 9.4 8.3h-3.6a2.3 2.3 0 00-4.2 0h-3.2a2.3 2.3 0 00-4.2 0H2.6C3.1 6.8 7.1 3.2 12 3.2zm-.9 9.3h1.8v5.8a2.3 2.3 0 01-4.6 0h1.8a.5.5 0 001 0v-5.8z"/>',
+                '환수사': '<path d="M5.5 4.5l4.2 3.2a7.5 7.5 0 014.6 0l4.2-3.2.8 6c0 4.5-3.2 8.2-7.3 9-4.1-.8-7.3-4.5-7.3-9l.8-6zm3.7 7.1a1.2 1.2 0 100 2.4 1.2 1.2 0 000-2.4zm5.6 0a1.2 1.2 0 100 2.4 1.2 1.2 0 000-2.4zM12 14.5l1.3 1.2L12 17l-1.3-1.3L12 14.5z"/>',
+                '가디언나이트': '<path d="M16.5 3.6c1.5.5 2.7 1.7 3 3.2-1.2-.6-2.4-.5-3.4.1 2.2 1.5 3.1 4.2 2.4 6.9-.9 3.4-3.9 5.8-7.5 6-2.8.1-5.3-1.2-6.7-3.4 2.1.4 4-.2 5.2-1.8-2.2-.2-3.9-1.7-4.5-3.8 1.5.6 3.1.4 4.2-.5-2-1.1-3-3.4-2.5-5.7 1.2 1.5 2.9 2.2 4.8 2.1.2-1.8 1.5-3.3 3.3-3.6l-.6 1.5c1-.4 1.7-.4 2.3 0z"/>'
+            };
+
+            function getClassEmblemHtml(job, isRep, size) {
+                const sz = size || 'md';
+                const boxCls = sz === 'sm' ? 'w-7 h-7 rounded-lg'
+                    : sz === 'lg' ? 'w-11 h-11 rounded-2xl'
+                        : sz === 'xl' ? 'w-12 h-12 rounded-2xl'
+                            : 'w-9 h-9 rounded-xl';
+                const svgCls = sz === 'sm' ? 'w-4 h-4'
+                    : sz === 'lg' ? 'w-6 h-6'
+                        : sz === 'xl' ? 'w-7 h-7'
+                            : 'w-5 h-5';
+                const colorCls = isRep ? 'bg-[#eaf4f3] text-[#1b6e6d]' : 'bg-slate-100 text-slate-600';
+                const innerPath = CLASS_SVG_PATHS[String(job || '').trim()] ||
+                    '<path d="M12 3l7.5 4.2v9.6L12 21l-7.5-4.2V7.2L12 3zm0 3.2L7.3 8.8v6.4l4.7 2.6 4.7-2.6V8.8L12 6.2z"/>';
+                return '<span class="' + boxCls + ' ' + colorCls + ' flex items-center justify-center shrink-0" title="' + escapeHtml(job || '') + '">' +
+                    '<svg viewBox="0 0 24 24" class="' + svgCls + '" fill="currentColor" aria-hidden="true">' + innerPath + '</svg>' +
+                    '</span>';
+            }
+
+            // ==================== 앱 전역 상태 ====================
             const state = {
                 userId: getOrCreateUserId(),
                 nickname: '모험가',
@@ -1187,11 +1273,11 @@
                 schedPanelOpen: false,
                 schedDetailId: null,
                 schedDetailMenuOpen: false,
+                schedFormDiff: '나이트메어',
+                schedFormRaidId: 'belgardin',
                 schedJoinCharId: '',
                 schedJoinRole: '딜러',
                 schedJoinProf: '숙련',
-                schedFormDiff: '나이트메어',
-                schedFormRaidId: 'belgardin',
                 hwSubTab: 'mine',
                 hwRaidFilter: 'all',
                 hwOwnerFilter: 'all',
@@ -1199,139 +1285,104 @@
                 hwEditCharId: null,
                 selectedCharId: null,
                 charMobileDetailOpen: false,
+                isRefreshingAll: false,
                 searchResults: [],
                 searchSelectedNames: new Set(),
-                pendingLeaveCode: null,
-                isRefreshingAll: false
+                pendingLeaveCode: null
             };
 
-            // ==================== Firebase Firestore 실시간 동기화 엔진 ====================
             const fbState = {
+                config: null,
+                source: null,
                 app: null,
                 db: null,
-                config: null,
-                source: 'none', // 'default' | 'local' | 'none'
-                status: 'local', // 'local' | 'connecting' | 'synced' | 'offline'
+                status: 'local',
                 unsubs: [],
-                roomCodeBound: null
+                lastRoomCode: null,
+                fallbackTimer: null
             };
 
-            function isValidFirebaseConfig(cfg) {
-                return Boolean(cfg && typeof cfg === 'object' && String(cfg.apiKey || '').trim() && String(cfg.projectId || '').trim());
-            }
-
+            // ==================== Firebase Firestore 실시간 동기화 ====================
             function parseFirebaseConfigInput(raw) {
-                const text = String(raw || '').trim();
+                if (!raw || typeof raw !== 'string') return null;
+                const text = raw.trim();
                 if (!text) return null;
-                try {
-                    const parsed = JSON.parse(text);
-                    if (isValidFirebaseConfig(parsed)) return parsed;
-                } catch (_e) {}
+                const startIdx = text.indexOf('{');
+                const endIdx = text.lastIndexOf('}');
+                if (startIdx === -1 || endIdx <= startIdx) return null;
+                let body = text.slice(startIdx, endIdx + 1);
+                body = body.replace(/\/\*[\s\S]*?\*\//g, '');
+                body = body.replace(/(^|[^:])\/\/.*$/gm, '$1');
 
-                const keys = ['apiKey', 'authDomain', 'projectId', 'storageBucket', 'messagingSenderId', 'appId', 'measurementId', 'databaseURL'];
-                const out = {};
-                keys.forEach(k => {
-                    const re = new RegExp(`["']?${k}["']?\\s*:\\s*["']([^"']+)["']`);
-                    const m = text.match(re);
-                    if (m && m[1]) out[k] = m[1].trim();
-                });
-                return isValidFirebaseConfig(out) ? out : null;
+                let obj = null;
+                try {
+                    obj = JSON.parse(body);
+                } catch (_e1) {
+                    try {
+                        const jsonLike = body
+                            .replace(/([{,]\s*)([a-zA-Z0-9_$]+)\s*:/g, '$1"$2":')
+                            .replace(/'([^'\\]*(?:\\.[^'\\]*)*)'/g, function (_m, inner) {
+                                return '"' + inner.replace(/"/g, '\\"') + '"';
+                            })
+                            .replace(/,\s*([}\]])/g, '$1');
+                        obj = JSON.parse(jsonLike);
+                    } catch (_e2) {
+                        return null;
+                    }
+                }
+                if (!obj || typeof obj !== 'object') return null;
+                const apiKey = String(obj.apiKey || '').trim();
+                const projectId = String(obj.projectId || '').trim();
+                if (!apiKey || !projectId) return null;
+                return {
+                    apiKey: apiKey,
+                    authDomain: String(obj.authDomain || '').trim(),
+                    projectId: projectId,
+                    storageBucket: String(obj.storageBucket || '').trim(),
+                    messagingSenderId: String(obj.messagingSenderId || '').trim(),
+                    appId: String(obj.appId || '').trim()
+                };
             }
 
-            function resolveFirebaseConfig() {
-                if (isValidFirebaseConfig(DEFAULT_FIREBASE_CONFIG)) {
+            function resolveActiveFirebaseConfig() {
+                const custom = loadJsonLS(LS_FB_CONFIG, null);
+                if (custom && custom.apiKey && custom.projectId) {
+                    return { config: custom, source: 'custom' };
+                }
+                if (typeof DEFAULT_FIREBASE_CONFIG === 'object' && DEFAULT_FIREBASE_CONFIG && DEFAULT_FIREBASE_CONFIG.apiKey && DEFAULT_FIREBASE_CONFIG.projectId) {
                     return { config: DEFAULT_FIREBASE_CONFIG, source: 'default' };
                 }
-                const saved = loadJsonLS(LS_FB_CONFIG, null);
-                if (isValidFirebaseConfig(saved)) {
-                    return { config: saved, source: 'local' };
-                }
-                return { config: null, source: 'none' };
-            }
-
-            function updateSyncBadgeUI() {
-                const statusMap = {
-                    local: { dot: 'bg-slate-400', text: '로컬 저장', cls: 'bg-slate-100 text-slate-500' },
-                    connecting: { dot: 'bg-amber-400 animate-pulse', text: '연결 중...', cls: 'bg-amber-50 text-amber-700' },
-                    synced: { dot: 'bg-emerald-500', text: '실시간 동기화', cls: 'bg-emerald-50 text-emerald-700' },
-                    offline: { dot: 'bg-rose-400', text: '오프라인', cls: 'bg-rose-50 text-rose-600' }
-                };
-                const info = statusMap[fbState.status] || statusMap.local;
-
-                const hdr = byId('hdr-sync-badge');
-                if (hdr) {
-                    hdr.className = `hidden sm:inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-extrabold shrink-0 ${info.cls}`;
-                    hdr.innerHTML = `<span class="w-1.5 h-1.5 rounded-full ${info.dot}"></span>${info.text}`;
-                }
-
-                const lobbyPill = byId('lobby-server-pill');
-                if (lobbyPill) {
-                    const hasCfg = isValidFirebaseConfig(fbState.config);
-                    const lp = hasCfg
-                        ? (fbState.status === 'offline'
-                            ? { dot: 'bg-rose-400', text: '서버 오프라인 (로컬 자동 전환)', cls: 'bg-rose-50 text-rose-600' }
-                            : { dot: 'bg-emerald-500', text: `실시간 서버 연결됨 · ${fbState.config.projectId}`, cls: 'bg-emerald-50 text-emerald-700' })
-                        : { dot: 'bg-slate-400', text: '로컬 저장 모드 (서버 미연결)', cls: 'bg-slate-100 text-slate-500' };
-                    lobbyPill.className = `inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[11px] font-extrabold ${lp.cls}`;
-                    lobbyPill.innerHTML = `<span class="w-1.5 h-1.5 rounded-full ${lp.dot}"></span><span class="truncate max-w-[260px]">${escapeHtml(lp.text)}</span>`;
-                }
-
-                const manageBadge = byId('manage-fb-status-badge');
-                if (manageBadge) {
-                    manageBadge.className = `inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[11px] font-extrabold shrink-0 ${info.cls}`;
-                    manageBadge.innerHTML = `<span class="w-1.5 h-1.5 rounded-full ${info.dot}"></span>${info.text}`;
-                }
-
-                const projInfo = byId('manage-fb-project-info');
-                const projText = byId('manage-fb-project-text');
-                const srcTag = byId('manage-fb-source-tag');
-                const clearBtn = byId('btn-fb-clear-config');
-                const pushBtn = byId('btn-fb-push-local');
-
-                if (projInfo) {
-                    const hasCfg = isValidFirebaseConfig(fbState.config);
-                    projInfo.classList.toggle('hidden', !hasCfg);
-                    if (hasCfg && projText) projText.textContent = `프로젝트: ${fbState.config.projectId}`;
-                    if (hasCfg && srcTag) srcTag.textContent = fbState.source === 'default' ? '코드 내장 설정' : '브라우저 저장 설정';
-                }
-                if (clearBtn) {
-                    clearBtn.classList.toggle('hidden', fbState.source !== 'local');
-                }
-                if (pushBtn) {
-                    pushBtn.disabled = !fbState.db;
-                    pushBtn.classList.toggle('opacity-50', !fbState.db);
-                }
+                return { config: null, source: null };
             }
 
             function initFirebaseIfConfigured() {
-                const resolved = resolveFirebaseConfig();
+                const resolved = resolveActiveFirebaseConfig();
                 fbState.config = resolved.config;
                 fbState.source = resolved.source;
+                fbState.app = null;
+                fbState.db = null;
 
                 if (!resolved.config) {
-                    fbState.db = null;
                     fbState.status = 'local';
                     updateSyncBadgeUI();
                     return false;
                 }
-
-                if (typeof window.firebase === 'undefined' || typeof window.firebase.initializeApp !== 'function') {
-                    fbState.db = null;
+                if (typeof window.firebase === 'undefined' || !window.firebase.initializeApp || !window.firebase.firestore) {
                     fbState.status = 'offline';
                     updateSyncBadgeUI();
                     return false;
                 }
-
                 try {
-                    const appName = `loaMgr_${resolved.config.projectId}_${String(resolved.config.appId || 'web').slice(-6)}`;
-                    const existing = (window.firebase.apps || []).find(a => a.name === appName);
-                    fbState.app = existing || window.firebase.initializeApp(resolved.config, appName);
-                    fbState.db = fbState.app.firestore();
-                    fbState.status = 'connecting';
+                    const suffix = String(resolved.config.appId || '').replace(/[^a-zA-Z0-9]/g, '').slice(-8);
+                    const appName = 'loa_sync_' + String(resolved.config.projectId).replace(/[^a-zA-Z0-9_-]/g, '') + '_' + suffix;
+                    const existing = (window.firebase.apps || []).find(function (a) { return a.name === appName; });
+                    const app = existing || window.firebase.initializeApp(resolved.config, appName);
+                    fbState.app = app;
+                    fbState.db = app.firestore();
+                    fbState.status = state.offlineSession ? 'local' : 'connecting';
                     updateSyncBadgeUI();
                     return true;
                 } catch (_e) {
-                    fbState.db = null;
                     fbState.status = 'offline';
                     updateSyncBadgeUI();
                     return false;
@@ -1339,274 +1390,124 @@
             }
 
             function canSyncCloud() {
-                return Boolean(!state.offlineSession && fbState.db && state.roomCode);
+                return Boolean(fbState.db && state.roomCode && !state.offlineSession);
             }
 
-            function getRoomRef(code) {
-                return fbState.db.collection('rooms').doc(code || state.roomCode);
+            function isUserTypingIn(containerId) {
+                const active = document.activeElement;
+                if (!active) return false;
+                const tag = active.tagName;
+                if (tag !== 'INPUT' && tag !== 'TEXTAREA' && tag !== 'SELECT') return false;
+                const cont = byId(containerId);
+                return Boolean(cont && cont.contains(active));
+            }
+
+            function updateSyncBadgeUI() {
+                const hasCfg = Boolean(fbState.config && fbState.config.projectId);
+                const status = fbState.status || 'local';
+
+                const lobbyPill = byId('lobby-server-pill');
+                if (lobbyPill) {
+                    if (fbState.db && hasCfg) {
+                        lobbyPill.className = 'inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[11px] font-extrabold bg-emerald-50 text-emerald-700';
+                        lobbyPill.innerHTML = '<span class="w-1.5 h-1.5 rounded-full bg-emerald-500"></span><span>실시간 서버 연결됨 · ' + escapeHtml(fbState.config.projectId) + '</span>';
+                    } else if (hasCfg && status === 'offline') {
+                        lobbyPill.className = 'inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[11px] font-extrabold bg-rose-50 text-rose-600';
+                        lobbyPill.innerHTML = '<span class="w-1.5 h-1.5 rounded-full bg-rose-500"></span><span>서버 연결 실패 (로컬 저장 모드)</span>';
+                    } else {
+                        lobbyPill.className = 'inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[11px] font-extrabold bg-slate-100 text-slate-500';
+                        lobbyPill.innerHTML = '<span class="w-1.5 h-1.5 rounded-full bg-slate-400"></span><span>로컬 저장 모드</span>';
+                    }
+                }
+
+                let badgeCls = 'bg-slate-100 text-slate-500';
+                let dotCls = 'bg-slate-400';
+                let badgeLabel = '로컬 저장';
+                if (status === 'synced') {
+                    badgeCls = 'bg-emerald-50 text-emerald-700';
+                    dotCls = 'bg-emerald-500';
+                    badgeLabel = '실시간 동기화';
+                } else if (status === 'connecting') {
+                    badgeCls = 'bg-amber-50 text-amber-700';
+                    dotCls = 'bg-amber-500';
+                    badgeLabel = '연결 중';
+                } else if (status === 'offline') {
+                    badgeCls = 'bg-rose-50 text-rose-600';
+                    dotCls = 'bg-rose-500';
+                    badgeLabel = '오프라인';
+                }
+
+                const hdrBadge = byId('hdr-sync-badge');
+                if (hdrBadge) {
+                    hdrBadge.className = 'hidden sm:inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-extrabold shrink-0 whitespace-nowrap ' + badgeCls;
+                    hdrBadge.innerHTML = '<span class="w-1.5 h-1.5 rounded-full ' + dotCls + '"></span>' + badgeLabel;
+                }
+
+                const mBadge = byId('manage-fb-status-badge');
+                if (mBadge) {
+                    mBadge.className = 'inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[11px] font-extrabold shrink-0 ' + badgeCls;
+                    mBadge.innerHTML = '<span class="w-1.5 h-1.5 rounded-full ' + dotCls + '"></span>' + (status === 'local' ? '로컬 저장 모드' : badgeLabel);
+                }
+
+                const infoBox = byId('manage-fb-project-info');
+                const infoTxt = byId('manage-fb-project-text');
+                const srcTag = byId('manage-fb-source-tag');
+                if (infoBox) {
+                    infoBox.classList.toggle('hidden', !hasCfg);
+                    if (hasCfg && infoTxt) infoTxt.textContent = '프로젝트: ' + fbState.config.projectId;
+                    if (hasCfg && srcTag) srcTag.textContent = fbState.source === 'custom' ? '브라우저 설정' : '기본 배포 설정';
+                }
+
+                const pushBtn = byId('btn-fb-push-local');
+                if (pushBtn) {
+                    const enabled = canSyncCloud();
+                    pushBtn.disabled = !enabled;
+                    pushBtn.classList.toggle('opacity-50', !enabled);
+                }
+
+                const clearBtn = byId('btn-fb-clear-config');
+                if (clearBtn) {
+                    clearBtn.classList.toggle('hidden', !loadJsonLS(LS_FB_CONFIG, null));
+                }
             }
 
             function unsubscribeRoomListeners() {
-                fbState.unsubs.forEach(fn => {
-                    try { if (typeof fn === 'function') fn(); } catch (_e) {}
-                });
+                if (fbState.fallbackTimer) {
+                    clearTimeout(fbState.fallbackTimer);
+                    fbState.fallbackTimer = null;
+                }
+                if (Array.isArray(fbState.unsubs)) {
+                    fbState.unsubs.forEach(function (fn) {
+                        try { if (typeof fn === 'function') fn(); } catch (_e) {}
+                    });
+                }
                 fbState.unsubs = [];
-                fbState.roomCodeBound = null;
+                fbState.lastRoomCode = null;
             }
 
-            // 입력 중인 필드가 있을 때 원격 스냅샷으로 커서/입력값이 초기화되지 않도록 보호
-            function renderAllSafeFromSync() {
-                if (!state.roomData) return;
-                if (byId('hdr-room-name')) byId('hdr-room-name').textContent = state.roomData.name || '공대방';
-                if (byId('hdr-room-code')) byId('hdr-room-code').textContent = state.roomCode || '';
-                if (byId('hdr-nickname')) byId('hdr-nickname').textContent = state.nickname || '모험가';
-
-                const activeId = document.activeElement?.id || '';
-                renderHomeTab();
-
-                if (activeId !== 'sched-title' && activeId !== 'sched-memo') {
-                    renderScheduleTab();
-                } else if (state.schedDetailId) {
-                    renderSchedDetailPanel();
+            async function commitBatchOps(ops) {
+                if (!fbState.db || !Array.isArray(ops) || !ops.length) return;
+                const CHUNK = 400;
+                for (let i = 0; i < ops.length; i += CHUNK) {
+                    const batch = fbState.db.batch();
+                    const slice = ops.slice(i, i + CHUNK);
+                    slice.forEach(function (op) {
+                        if (op.type === 'delete') batch.delete(op.ref);
+                        else if (op.options) batch.set(op.ref, op.data, op.options);
+                        else batch.set(op.ref, op.data);
+                    });
+                    await batch.commit();
                 }
-
-                renderHomeworkTab();
-
-                if (activeId !== 'char-memo-input' && activeId !== 'char-max-cp-input') {
-                    renderCharactersTab();
-                }
-
-                if (activeId !== 'manage-fb-config-input' && activeId !== 'manage-import-text') {
-                    renderManageTab();
-                }
-                updateSyncBadgeUI();
             }
 
-            function subscribeToRoom(code, opts) {
-                unsubscribeRoomListeners();
-                if (!canSyncCloud()) {
-                    fbState.status = state.offlineSession || !fbState.config ? 'local' : 'offline';
-                    updateSyncBadgeUI();
-                    return;
-                }
-
-                fbState.roomCodeBound = code;
-                fbState.status = 'connecting';
-                updateSyncBadgeUI();
-
-                const roomRef = getRoomRef(code);
-                const isJoin = Boolean(opts && opts.isJoin);
-
-                let firstMeta = true;
-                let firstMembers = true;
-                let firstHw = true;
-                let firstScheds = true;
-
-                const markSynced = () => {
-                    if (fbState.roomCodeBound === code && fbState.status !== 'synced') {
-                        fbState.status = 'synced';
-                        updateSyncBadgeUI();
-                    }
-                };
-
-                const onSnapError = () => {
-                    if (fbState.roomCodeBound === code) {
-                        fbState.status = 'offline';
-                        updateSyncBadgeUI();
-                    }
-                };
-
-                // 1) 방 메타데이터
-                fbState.unsubs.push(
-                    roomRef.onSnapshot(doc => {
-                        if (fbState.roomCodeBound !== code || !state.roomData) return;
-                        markSynced();
-                        if (doc.exists) {
-                            const remote = doc.data();
-                            if (remote.name) state.roomData.name = remote.name;
-                            if (typeof remote.repCharId !== 'undefined' && remote.repCharId) {
-                                state.roomData.repCharId = remote.repCharId;
-                            }
-                            saveRoomToLocalOnly();
-                            renderAllSafeFromSync();
-                        } else if (firstMeta && opts && opts.isCreate) {
-                            syncRoomMetaToCloud();
-                        }
-                        firstMeta = false;
-                    }, onSnapError)
-                );
-
-                // 2) 캐릭터 목록 서브컬렉션
-                fbState.unsubs.push(
-                    roomRef.collection('members').onSnapshot(snap => {
-                        if (fbState.roomCodeBound !== code || !state.roomData) return;
-                        markSynced();
-
-                        if (firstMembers) {
-                            firstMembers = false;
-                            if (!snap.empty) {
-                                const byIdMap = new Map();
-                                if (!isJoin) {
-                                    (state.roomData.members || []).forEach(m => byIdMap.set(m.id, m));
-                                }
-                                snap.forEach(doc => {
-                                    const r = doc.data();
-                                    const existing = byIdMap.get(doc.id);
-                                    if (!existing || (r.updatedAt || 0) >= (existing.updatedAt || 0)) {
-                                        byIdMap.set(doc.id, { ...r, id: doc.id });
-                                    }
-                                });
-                                state.roomData.members = Array.from(byIdMap.values());
-                                saveRoomToLocalOnly();
-                                renderAllSafeFromSync();
-                            }
-                            return;
-                        }
-
-                        let changed = false;
-                        snap.docChanges().forEach(chg => {
-                            const docData = chg.doc.data();
-                            const id = chg.doc.id;
-                            if (chg.type === 'removed') {
-                                const before = state.roomData.members.length;
-                                state.roomData.members = state.roomData.members.filter(m => m.id !== id);
-                                if (state.roomData.members.length !== before) changed = true;
-                            } else {
-                                const idx = state.roomData.members.findIndex(m => m.id === id);
-                                if (idx < 0) {
-                                    state.roomData.members.push({ ...docData, id });
-                                    changed = true;
-                                } else {
-                                    const cur = state.roomData.members[idx];
-                                    if ((docData.updatedAt || 0) >= (cur.updatedAt || 0)) {
-                                        state.roomData.members[idx] = { ...docData, id };
-                                        changed = true;
-                                    }
-                                }
-                            }
-                        });
-                        if (changed) {
-                            saveRoomToLocalOnly();
-                            renderAllSafeFromSync();
-                        }
-                    }, onSnapError)
-                );
-
-                // 3) 숙제 서브컬렉션
-                fbState.unsubs.push(
-                    roomRef.collection('homework').onSnapshot(snap => {
-                        if (fbState.roomCodeBound !== code || !state.roomData) return;
-                        markSynced();
-
-                        if (firstHw) {
-                            firstHw = false;
-                            if (!snap.empty) {
-                                if (!state.roomData.homework || isJoin) state.roomData.homework = {};
-                                snap.forEach(doc => {
-                                    const r = doc.data();
-                                    const cur = state.roomData.homework[doc.id];
-                                    if (!cur || (r.updatedAt || 0) >= (cur.updatedAt || 0)) {
-                                        state.roomData.homework[doc.id] = r;
-                                    }
-                                });
-                                saveRoomToLocalOnly();
-                                renderAllSafeFromSync();
-                            }
-                            return;
-                        }
-
-                        let changed = false;
-                        if (!state.roomData.homework) state.roomData.homework = {};
-                        snap.docChanges().forEach(chg => {
-                            const id = chg.doc.id;
-                            const docData = chg.doc.data();
-                            if (chg.type === 'removed') {
-                                if (state.roomData.homework[id]) {
-                                    delete state.roomData.homework[id];
-                                    changed = true;
-                                }
-                            } else {
-                                const cur = state.roomData.homework[id];
-                                if (!cur || (docData.updatedAt || 0) >= (cur.updatedAt || 0)) {
-                                    state.roomData.homework[id] = docData;
-                                    changed = true;
-                                }
-                            }
-                        });
-                        if (changed) {
-                            saveRoomToLocalOnly();
-                            renderAllSafeFromSync();
-                        }
-                    }, onSnapError)
-                );
-
-                // 4) 일정(파티 편성·댓글 포함) 서브컬렉션
-                fbState.unsubs.push(
-                    roomRef.collection('schedules').onSnapshot(snap => {
-                        if (fbState.roomCodeBound !== code || !state.roomData) return;
-                        markSynced();
-
-                        if (firstScheds) {
-                            firstScheds = false;
-                            if (!snap.empty) {
-                                const map = new Map();
-                                if (!isJoin) {
-                                    (state.roomData.schedules || []).forEach(s => map.set(s.id, s));
-                                }
-                                snap.forEach(doc => {
-                                    const r = doc.data();
-                                    const cur = map.get(doc.id);
-                                    if (!cur || (r.updatedAt || 0) >= (cur.updatedAt || 0)) {
-                                        map.set(doc.id, { ...r, id: doc.id });
-                                    }
-                                });
-                                state.roomData.schedules = Array.from(map.values());
-                                saveRoomToLocalOnly();
-                                renderAllSafeFromSync();
-                            }
-                            return;
-                        }
-
-                        let changed = false;
-                        snap.docChanges().forEach(chg => {
-                            const id = chg.doc.id;
-                            const docData = chg.doc.data();
-                            if (chg.type === 'removed') {
-                                const before = state.roomData.schedules.length;
-                                state.roomData.schedules = state.roomData.schedules.filter(s => s.id !== id);
-                                if (state.roomData.schedules.length !== before) changed = true;
-                            } else {
-                                const idx = state.roomData.schedules.findIndex(s => s.id === id);
-                                if (idx < 0) {
-                                    state.roomData.schedules.push({ ...docData, id });
-                                    changed = true;
-                                } else {
-                                    const cur = state.roomData.schedules[idx];
-                                    if ((docData.updatedAt || 0) >= (cur.updatedAt || 0)) {
-                                        state.roomData.schedules[idx] = { ...docData, id };
-                                        changed = true;
-                                    }
-                                }
-                            }
-                        });
-                        if (changed) {
-                            saveRoomToLocalOnly();
-                            renderAllSafeFromSync();
-                        }
-                    }, onSnapError)
-                );
-            }
-
-            // 개별 문서 단위 비차단 클라우드 동기화 (동시 수정 충돌 방지)
             function syncRoomMetaToCloud() {
                 if (!canSyncCloud() || !state.roomData) return;
-                const payload = cleanForFirestore({
+                fbState.db.collection('rooms').doc(state.roomCode).set(cleanForFirestore({
                     code: state.roomCode,
                     name: state.roomData.name || '로아탐험대',
                     repCharId: state.roomData.repCharId || null,
                     updatedAt: Date.now()
-                });
-                getRoomRef().set(payload, { merge: true }).catch(() => {
+                }), { merge: true }).catch(function () {
                     fbState.status = 'offline';
                     updateSyncBadgeUI();
                 });
@@ -1614,94 +1515,266 @@
 
             function syncMemberToCloud(member) {
                 if (!canSyncCloud() || !member || !member.id) return;
-                member.updatedAt = Date.now();
-                const payload = cleanForFirestore(member);
-                getRoomRef().collection('members').doc(member.id).set(payload, { merge: true }).catch(() => {});
+                fbState.db.collection('rooms').doc(state.roomCode)
+                    .collection('members').doc(member.id)
+                    .set(cleanForFirestore(member), { merge: true })
+                    .catch(function () {
+                        fbState.status = 'offline';
+                        updateSyncBadgeUI();
+                    });
             }
 
             function deleteMemberFromCloud(charId) {
                 if (!canSyncCloud() || !charId) return;
-                const ref = getRoomRef();
-                ref.collection('members').doc(charId).delete().catch(() => {});
-                ref.collection('homework').doc(charId).delete().catch(() => {});
+                const roomRef = fbState.db.collection('rooms').doc(state.roomCode);
+                const batch = fbState.db.batch();
+                batch.delete(roomRef.collection('members').doc(charId));
+                batch.delete(roomRef.collection('homework').doc(charId));
+                batch.commit().catch(function () {
+                    fbState.status = 'offline';
+                    updateSyncBadgeUI();
+                });
             }
 
             function syncHomeworkToCloud(charId, hw) {
                 if (!canSyncCloud() || !charId || !hw) return;
-                hw.updatedAt = Date.now();
-                const payload = cleanForFirestore(hw);
-                getRoomRef().collection('homework').doc(charId).set(payload, { merge: true }).catch(() => {});
+                fbState.db.collection('rooms').doc(state.roomCode)
+                    .collection('homework').doc(charId)
+                    .set(cleanForFirestore(hw))
+                    .catch(function () {
+                        fbState.status = 'offline';
+                        updateSyncBadgeUI();
+                    });
             }
 
             function syncScheduleToCloud(sched) {
                 if (!canSyncCloud() || !sched || !sched.id) return;
-                sched.updatedAt = Date.now();
-                const payload = cleanForFirestore(sched);
-                getRoomRef().collection('schedules').doc(sched.id).set(payload, { merge: true }).catch(() => {});
+                fbState.db.collection('rooms').doc(state.roomCode)
+                    .collection('schedules').doc(sched.id)
+                    .set(cleanForFirestore(sched))
+                    .catch(function () {
+                        fbState.status = 'offline';
+                        updateSyncBadgeUI();
+                    });
             }
 
             function deleteScheduleFromCloud(schedId) {
                 if (!canSyncCloud() || !schedId) return;
-                getRoomRef().collection('schedules').doc(schedId).delete().catch(() => {});
+                fbState.db.collection('rooms').doc(state.roomCode)
+                    .collection('schedules').doc(schedId)
+                    .delete()
+                    .catch(function () {
+                        fbState.status = 'offline';
+                        updateSyncBadgeUI();
+                    });
             }
 
-            async function pushRoomSnapshotBatchToCloud(roomData) {
-                if (!canSyncCloud() || !roomData) throw new Error('NO_CLOUD');
-                const roomRef = getRoomRef();
-                const now = Date.now();
-
+            function pushMembersAndHwBatchToCloud(membersList) {
+                if (!canSyncCloud() || !Array.isArray(membersList) || !membersList.length) return;
+                const roomRef = fbState.db.collection('rooms').doc(state.roomCode);
                 const ops = [];
-                ops.push({
+                membersList.forEach(function (m) {
+                    if (!m || !m.id) return;
+                    ops.push({ type: 'set', ref: roomRef.collection('members').doc(m.id), data: cleanForFirestore(m), options: { merge: true } });
+                    const hw = state.roomData?.homework?.[m.id];
+                    if (hw) {
+                        ops.push({ type: 'set', ref: roomRef.collection('homework').doc(m.id), data: cleanForFirestore(hw) });
+                    }
+                });
+                commitBatchOps(ops).then(function () {
+                    syncRoomMetaToCloud();
+                }).catch(function () {
+                    fbState.status = 'offline';
+                    updateSyncBadgeUI();
+                });
+            }
+
+            function pushRoomSnapshotBatchToCloud(roomData) {
+                if (!canSyncCloud() || !roomData) return Promise.reject(new Error('NOT_CONNECTED'));
+                const roomRef = fbState.db.collection('rooms').doc(state.roomCode);
+                const ops = [{
+                    type: 'set',
                     ref: roomRef,
                     data: cleanForFirestore({
                         code: state.roomCode,
                         name: roomData.name || '로아탐험대',
                         repCharId: roomData.repCharId || null,
-                        updatedAt: now
-                    })
+                        updatedAt: Date.now()
+                    }),
+                    options: { merge: true }
+                }];
+                (roomData.members || []).forEach(function (m) {
+                    if (m && m.id) {
+                        ops.push({ type: 'set', ref: roomRef.collection('members').doc(m.id), data: cleanForFirestore(m) });
+                    }
                 });
-                (roomData.members || []).forEach(m => {
-                    m.updatedAt = now;
-                    ops.push({ ref: roomRef.collection('members').doc(m.id), data: cleanForFirestore(m) });
+                Object.keys(roomData.homework || {}).forEach(function (charId) {
+                    const hw = roomData.homework[charId];
+                    if (hw && typeof hw === 'object') {
+                        ops.push({ type: 'set', ref: roomRef.collection('homework').doc(charId), data: cleanForFirestore(hw) });
+                    }
                 });
-                Object.keys(roomData.homework || {}).forEach(cid => {
-                    const hw = roomData.homework[cid];
-                    hw.updatedAt = now;
-                    ops.push({ ref: roomRef.collection('homework').doc(cid), data: cleanForFirestore(hw) });
+                (roomData.schedules || []).forEach(function (s) {
+                    if (s && s.id) {
+                        ops.push({ type: 'set', ref: roomRef.collection('schedules').doc(s.id), data: cleanForFirestore(s) });
+                    }
                 });
-                (roomData.schedules || []).forEach(s => {
-                    s.updatedAt = now;
-                    ops.push({ ref: roomRef.collection('schedules').doc(s.id), data: cleanForFirestore(s) });
-                });
-
-                for (let i = 0; i < ops.length; i += 400) {
-                    const batch = fbState.db.batch();
-                    ops.slice(i, i + 400).forEach(op => batch.set(op.ref, op.data, { merge: true }));
-                    await batch.commit();
-                }
+                return commitBatchOps(ops);
             }
 
-            async function pushMembersAndHwBatchToCloud(membersList) {
-                if (!canSyncCloud() || !Array.isArray(membersList) || !membersList.length) return;
-                const roomRef = getRoomRef();
-                const now = Date.now();
-                const ops = [];
-                membersList.forEach(m => {
-                    m.updatedAt = now;
-                    ops.push({ ref: roomRef.collection('members').doc(m.id), data: cleanForFirestore(m) });
-                    const hw = state.roomData?.homework?.[m.id];
-                    if (hw) {
-                        hw.updatedAt = now;
-                        ops.push({ ref: roomRef.collection('homework').doc(m.id), data: cleanForFirestore(hw) });
+            function subscribeToRoom(roomCode, opts) {
+                unsubscribeRoomListeners();
+                if (!fbState.db || !roomCode || state.offlineSession) {
+                    fbState.status = 'local';
+                    updateSyncBadgeUI();
+                    return;
+                }
+                const options = opts || {};
+                const roomRef = fbState.db.collection('rooms').doc(roomCode);
+                fbState.status = 'connecting';
+                fbState.lastRoomCode = roomCode;
+                updateSyncBadgeUI();
+
+                // 2초 타임아웃 시 로컬 사용 유지 (스냅샷 수신 시 자동으로 실시간 전환)
+                fbState.fallbackTimer = setTimeout(function () {
+                    if (fbState.status === 'connecting') {
+                        fbState.status = 'offline';
+                        updateSyncBadgeUI();
                     }
-                });
-                try {
-                    for (let i = 0; i < ops.length; i += 400) {
-                        const batch = fbState.db.batch();
-                        ops.slice(i, i + 400).forEach(op => batch.set(op.ref, op.data, { merge: true }));
-                        await batch.commit();
+                }, 2000);
+
+                function markSynced() {
+                    if (fbState.fallbackTimer) {
+                        clearTimeout(fbState.fallbackTimer);
+                        fbState.fallbackTimer = null;
                     }
-                } catch (_e) {}
+                    if (fbState.status !== 'synced') {
+                        fbState.status = 'synced';
+                        updateSyncBadgeUI();
+                    }
+                }
+
+                function handleSubError() {
+                    if (fbState.fallbackTimer) {
+                        clearTimeout(fbState.fallbackTimer);
+                        fbState.fallbackTimer = null;
+                    }
+                    fbState.status = 'offline';
+                    updateSyncBadgeUI();
+                }
+
+                let firstMembersSnap = true;
+                let firstSchedsSnap = true;
+
+                const unsubMeta = roomRef.onSnapshot(function (doc) {
+                    if (state.roomCode !== roomCode || !state.roomData) return;
+                    markSynced();
+                    if (!doc.exists) {
+                        if (options.isCreate) syncRoomMetaToCloud();
+                        return;
+                    }
+                    const d = doc.data() || {};
+                    let changed = false;
+                    if (d.name && d.name !== state.roomData.name) {
+                        state.roomData.name = d.name;
+                        changed = true;
+                    }
+                    if (typeof d.repCharId !== 'undefined' && d.repCharId !== state.roomData.repCharId) {
+                        state.roomData.repCharId = d.repCharId;
+                        changed = true;
+                    }
+                    if (changed) {
+                        saveRoomToLocalOnly();
+                        if (byId('hdr-room-name')) byId('hdr-room-name').textContent = state.roomData.name || '공대방';
+                        renderHomeTab();
+                        if (!isUserTypingIn('char-detail-panel')) renderCharactersTab();
+                        if (!isUserTypingIn('tab-manage')) renderManageTab();
+                    }
+                }, handleSubError);
+
+                const unsubMembers = roomRef.collection('members').onSnapshot(function (snap) {
+                    if (state.roomCode !== roomCode || !state.roomData) return;
+                    markSynced();
+                    if (firstMembersSnap) {
+                        firstMembersSnap = false;
+                        if (snap.empty && !options.isJoin && state.roomData.members.length > 0) {
+                            return;
+                        }
+                    }
+                    const remoteList = [];
+                    snap.forEach(function (doc) {
+                        const d = doc.data();
+                        if (d && typeof d === 'object') {
+                            if (!d.id) d.id = doc.id;
+                            remoteList.push(d);
+                        }
+                    });
+                    state.roomData.members = remoteList;
+                    saveRoomToLocalOnly();
+                    renderHomeTab();
+                    renderHomeworkTab();
+                    if (!isUserTypingIn('char-detail-panel')) renderCharactersTab();
+                    if (!state.schedPanelOpen && state.schedDetailId && !isUserTypingIn('sched-detail-panel')) {
+                        renderSchedDetailPanel();
+                    }
+                }, handleSubError);
+
+                const unsubHomework = roomRef.collection('homework').onSnapshot(function (snap) {
+                    if (state.roomCode !== roomCode || !state.roomData) return;
+                    markSynced();
+                    if (!state.roomData.homework || typeof state.roomData.homework !== 'object') {
+                        state.roomData.homework = {};
+                    }
+                    let changed = false;
+                    snap.docChanges().forEach(function (ch) {
+                        if (ch.type === 'removed') {
+                            if (Object.prototype.hasOwnProperty.call(state.roomData.homework, ch.doc.id)) {
+                                delete state.roomData.homework[ch.doc.id];
+                                changed = true;
+                            }
+                        } else {
+                            state.roomData.homework[ch.doc.id] = ch.doc.data();
+                            changed = true;
+                        }
+                    });
+                    if (changed) {
+                        saveRoomToLocalOnly();
+                        renderHomeTab();
+                        renderHomeworkTab();
+                        if (!isUserTypingIn('char-detail-panel')) renderCharactersTab();
+                        if (state.hwEditCharId && !byId('modal-hw-edit')?.classList.contains('hidden')) {
+                            renderHwEditModal();
+                        }
+                    }
+                }, handleSubError);
+
+                const unsubSchedules = roomRef.collection('schedules').onSnapshot(function (snap) {
+                    if (state.roomCode !== roomCode || !state.roomData) return;
+                    markSynced();
+                    if (firstSchedsSnap) {
+                        firstSchedsSnap = false;
+                        if (snap.empty && !options.isJoin && state.roomData.schedules.length > 0) {
+                            return;
+                        }
+                    }
+                    const remoteScheds = [];
+                    snap.forEach(function (doc) {
+                        const d = doc.data();
+                        if (d && typeof d === 'object') {
+                            if (!d.id) d.id = doc.id;
+                            remoteScheds.push(d);
+                        }
+                    });
+                    state.roomData.schedules = remoteScheds;
+                    saveRoomToLocalOnly();
+                    renderHomeTab();
+                    if (!state.schedPanelOpen && !isUserTypingIn('sched-detail-panel')) {
+                        renderScheduleTab();
+                    }
+                    renderHomeworkTab();
+                }, handleSubError);
+
+                fbState.unsubs = [unsubMeta, unsubMembers, unsubHomework, unsubSchedules];
             }
 
             // 관리 탭 Firebase 설정 액션
@@ -1906,7 +1979,7 @@
 
                 window.switchMainTab('home');
                 renderAll();
-
+                requestAnimationFrame(syncLayoutMetrics);
                 // Firebase 실시간 구독 시작
                 if (fbState.db && !state.offlineSession) {
                     if (options.isCreate) syncRoomMetaToCloud();
@@ -2060,8 +2133,8 @@
                 document.querySelectorAll('.bottom-tab-btn').forEach(btn => {
                     const active = btn.getAttribute('data-tab') === targetTab;
                     btn.className = active
-                        ? 'bottom-tab-btn flex flex-col items-center justify-center gap-1 text-[#1b6e6d] transition'
-                        : 'bottom-tab-btn flex flex-col items-center justify-center gap-1 text-slate-400 hover:text-slate-600 transition';
+                        ? 'bottom-tab-btn flex flex-col items-center justify-center gap-1 py-1 text-[#1b6e6d] transition'
+                        : 'bottom-tab-btn flex flex-col items-center justify-center gap-1 py-1 text-slate-400 hover:text-slate-600 transition';
                     const iconEl = btn.querySelector('i[data-icon]');
                     if (iconEl) {
                         const iconName = iconEl.getAttribute('data-icon');
@@ -2072,12 +2145,13 @@
                     const labelEl = btn.querySelector('span');
                     if (labelEl) {
                         labelEl.className = active
-                            ? 'text-[11px] font-extrabold leading-none'
-                            : 'text-[11px] font-semibold leading-none';
+                            ? 'text-[11px] font-extrabold leading-none whitespace-nowrap'
+                            : 'text-[11px] font-semibold leading-none whitespace-nowrap';
                     }
                 });
                 window.scrollTo({ top: 0, behavior: 'instant' });
                 renderAll();
+                requestAnimationFrame(syncLayoutMetrics);
             };
 
             // 소유자(다중 공대원) 판별 헬퍼
@@ -2295,18 +2369,18 @@
                         <div class="space-y-2">${raidRowsHtml}</div>
                         <div class="pt-3.5 border-t border-slate-100">
                             <button type="button" onclick="window.openHomeworkWithRaidFilter('all')"
-                                class="w-full flex items-center justify-between gap-2 text-left group">
-                                <div class="flex items-center gap-2 text-xs sm:text-sm font-bold text-slate-600">
+                                class="w-full flex flex-wrap items-center justify-between gap-2 text-left group">
+                                <div class="flex items-center gap-2 text-xs sm:text-sm font-bold text-slate-600 whitespace-nowrap">
                                     <i class="ph-fill ph-currency-circle-dollar text-amber-500 text-lg"></i>
                                     <span>획득 골드</span>
                                 </div>
-                                <div class="text-right tabular-nums">
-                                    <div class="flex items-center justify-end gap-1">
+                                <div class="text-right tabular-nums ml-auto">
+                                    <div class="flex items-center justify-end gap-1 whitespace-nowrap">
                                         <span class="text-base sm:text-lg font-extrabold text-[#262A2D]">${fmtNum(earnedGold)}</span>
                                         <span class="text-xs sm:text-sm font-semibold text-slate-400">/ ${fmtNum(totalGold)} G</span>
                                         <i class="ph-bold ph-caret-right text-xs text-slate-400 group-hover:text-[#1b6e6d]"></i>
                                     </div>
-                                    <div class="text-[11px] font-semibold text-slate-400 mt-0.5">
+                                    <div class="text-[11px] font-semibold text-slate-400 mt-0.5 whitespace-nowrap">
                                         유통 ${fmtNum(dispTrade)} · 귀속 ${fmtNum(dispBound)}
                                     </div>
                                 </div>
@@ -2338,8 +2412,8 @@
                         return `
                             <button type="button" onclick="window.switchMainTab('schedule')"
                                 class="flex flex-col items-center py-1 rounded-xl hover:bg-slate-50 transition">
-                                <span class="text-[11px] font-bold ${isToday ? 'text-[#1b6e6d]' : 'text-slate-400'}">${isToday ? '오늘' : DAYS_SHORT[d.getDay()]}</span>
-                                <span class="mt-1 w-8 h-8 rounded-xl flex items-center justify-center text-sm font-extrabold tabular-nums ${isToday ? 'bg-[#eaf4f3] text-[#1b6e6d]' : 'text-[#262A2D]'}">${d.getDate()}</span>
+                                <span class="text-[11px] font-bold whitespace-nowrap ${isToday ? 'text-[#1b6e6d]' : 'text-slate-400'}">${isToday ? '오늘' : DAYS_SHORT[d.getDay()]}</span>
+                                <span class="mt-1 min-w-[2rem] min-h-[2rem] px-1.5 py-0.5 rounded-xl flex items-center justify-center text-sm font-extrabold tabular-nums ${isToday ? 'bg-[#eaf4f3] text-[#1b6e6d]' : 'text-[#262A2D]'}">${d.getDate()}</span>
                                 ${dots}
                             </button>
                         `;
@@ -2422,14 +2496,14 @@
                             const emblemHtml = getClassEmblemHtml(item.member.job, item.isRep, 'sm');
                             return `
                                 <button type="button" onclick="window.openHomeworkWithRaidFilter('all')"
-                                    class="w-full flex items-center gap-3 py-1.5 rounded-xl hover:bg-slate-50/80 transition text-left">
+                                    class="w-full flex items-center gap-2 sm:gap-3 py-1.5 px-1 rounded-xl hover:bg-slate-50/80 transition text-left">
                                     ${emblemHtml}
-                                    <span class="w-24 sm:w-28 text-xs sm:text-sm font-extrabold text-[#262A2D] truncate shrink-0">${escapeHtml(item.member.charName)}</span>
-                                    <div class="flex-1 h-1.5 rounded-full bg-slate-100 overflow-hidden">
+                                    <span class="w-[26%] min-w-[4.5rem] max-w-[9.5rem] text-xs sm:text-sm font-extrabold text-[#262A2D] truncate shrink-0">${escapeHtml(item.member.charName)}</span>
+                                    <div class="flex-1 min-w-[2rem] h-1.5 rounded-full bg-slate-100 overflow-hidden">
                                         <div class="h-full rounded-full bg-[#2c7a7b] transition-all" style="width:${pct}%"></div>
                                     </div>
-                                    <span class="text-xs font-bold text-slate-400 tabular-nums w-9 text-right shrink-0">${item.done}/${item.total}</span>
-                                    <span class="text-xs sm:text-sm font-extrabold text-[#262A2D] tabular-nums w-20 text-right shrink-0">${fmtNum(item.earned)} G</span>
+                                    <span class="text-xs font-bold text-slate-400 tabular-nums min-w-[2.25rem] whitespace-nowrap text-right shrink-0">${item.done}/${item.total}</span>
+                                    <span class="text-xs sm:text-sm font-extrabold text-[#262A2D] tabular-nums min-w-[4.75rem] whitespace-nowrap text-right shrink-0">${fmtNum(item.earned)} G</span>
                                 </button>
                             `;
                         }).join('')
@@ -2439,23 +2513,33 @@
                             </div>
                         `;
 
+                    const moreCharsBtnHtml = charSummaries.length > 8
+                        ? `
+                            <button type="button" onclick="window.openHomeworkWithRaidFilter('all')"
+                                class="w-full pt-2.5 mt-1 border-t border-slate-100 text-xs font-extrabold text-[#1b6e6d] hover:text-[#236465] flex items-center justify-center gap-1 transition">
+                                <span>나머지 ${charSummaries.length - 8}명 숙제 더 보기</span>
+                                <i class="ph-bold ph-caret-right text-xs"></i>
+                            </button>
+                        `
+                        : '';
+
                     partyCard.innerHTML = `
                         <div class="space-y-2">
-                            <div class="flex items-center justify-between gap-2">
+                            <div class="flex flex-wrap items-center justify-between gap-2">
                                 <h2 class="text-base sm:text-lg font-extrabold text-[#262A2D] truncate">${escapeHtml(roomTitle)}</h2>
                                 <button type="button" onclick="window.setHwSubTab('party'); window.switchMainTab('homework');"
-                                    class="text-xs font-bold text-slate-500 hover:text-[#1b6e6d] inline-flex items-center gap-1 shrink-0 transition">
+                                    class="text-xs font-bold text-slate-500 hover:text-[#1b6e6d] inline-flex items-center gap-1 whitespace-nowrap shrink-0 transition">
                                     <span>공대 숙제</span>
                                     <span class="font-extrabold text-[#1b6e6d] tabular-nums">${headerCountText}</span>
                                     <i class="ph-bold ph-caret-right text-xs text-slate-400"></i>
                                 </button>
                             </div>
-                            <div class="flex items-center justify-between text-xs text-slate-400 font-semibold">
+                            <div class="flex flex-wrap items-center justify-between gap-2 text-xs text-slate-400 font-semibold">
                                 <span>${ownerCount > 1 ? `${ownerCount}명 · ` : ''}공유 ${sharedChars}캐릭터</span>
-                                <span class="tabular-nums">획득 골드 <strong class="text-[#262A2D] font-extrabold ml-0.5">${fmtNum(earnedGold)} G</strong></span>
+                                <span class="tabular-nums whitespace-nowrap">획득 골드 <strong class="text-[#262A2D] font-extrabold ml-0.5">${fmtNum(earnedGold)} G</strong></span>
                             </div>
                         </div>
-                        <div class="pt-3 border-t border-slate-100 space-y-1.5">${rowsHtml}</div>
+                        <div class="pt-3 border-t border-slate-100 space-y-1.5">${rowsHtml}${moreCharsBtnHtml}</div>
                     `;
                 }
             }
@@ -2799,7 +2883,7 @@
                             <div onclick="window.openScheduleDetail('${escapeHtml(s.id)}')"
                                 class="p-3.5 rounded-2xl border cursor-pointer transition ${selected ? 'border-[#2c7a7b] bg-[#eaf4f3]/50 ring-1 ring-[#2c7a7b]/30' : 'border-slate-200 bg-white hover:border-slate-300 hover:bg-slate-50/50'} ${s.done ? 'opacity-65' : ''}">
                                 <div class="flex items-start gap-3">
-                                    <div class="w-12 shrink-0 tabular-nums pt-0.5">
+                                    <div class="min-w-[3.25rem] shrink-0 tabular-nums pt-0.5 whitespace-nowrap">
                                         <div class="text-sm font-extrabold text-[#262A2D] leading-tight">${escapeHtml(s.time || '20:00')}</div>
                                         <div class="text-[11px] font-semibold text-slate-400 mt-0.5">${escapeHtml(s.endTime || addMinsToTime(s.time || '20:00', 30))}</div>
                                     </div>
@@ -2827,7 +2911,7 @@
                     const draftHtml = showDraftHere ? `
                         <div class="p-3.5 rounded-2xl border-2 border-dashed border-[#2c7a7b] bg-[#eaf4f3]/35">
                             <div class="flex items-start gap-3">
-                                <div class="w-12 shrink-0 tabular-nums pt-0.5">
+                                <div class="min-w-[3.25rem] shrink-0 tabular-nums pt-0.5 whitespace-nowrap">
                                     <div class="text-sm font-extrabold text-[#1b6e6d] leading-tight">${escapeHtml(draftStart)}</div>
                                     <div class="text-[11px] font-semibold text-[#2c7a7b]/70 mt-0.5">${escapeHtml(draftEnd)}</div>
                                 </div>
@@ -2875,7 +2959,7 @@
                             const list = getSchedulesForDate(d);
                             const isToday = dKey === todayKey;
                             return `
-                                <div class="rounded-2xl border ${isToday ? 'border-[#2c7a7b] bg-[#eaf4f3]/20' : 'border-slate-200 bg-slate-50/50'} p-2.5 flex flex-col min-h-[240px]">
+                                <div class="rounded-2xl border ${isToday ? 'border-[#2c7a7b] bg-[#eaf4f3]/20' : 'border-slate-200 bg-slate-50/50'} p-2.5 flex flex-col min-h-[14rem]">
                                     <div class="flex items-center justify-between pb-2 mb-2 border-b border-slate-200/70">
                                         <div>
                                             <div class="text-[11px] font-extrabold ${isToday ? 'text-[#2c7a7b]' : 'text-slate-500'}">${DAYS_SHORT[d.getDay()]}요일</div>
@@ -2941,7 +3025,7 @@
                             const list = getSchedulesForDate(d);
                             return `
                                 <div onclick="window.openSchedulePanel(null, '${dKey}')"
-                                    class="min-h-[78px] p-1.5 rounded-xl border cursor-pointer transition ${isToday ? 'border-[#2c7a7b] bg-[#eaf4f3]/25' : 'border-slate-100 bg-white hover:border-slate-300'}">
+                                    class="min-h-[4.75rem] p-1.5 rounded-xl border cursor-pointer transition ${isToday ? 'border-[#2c7a7b] bg-[#eaf4f3]/25' : 'border-slate-100 bg-white hover:border-slate-300'}">
                                     <div class="text-[11px] font-extrabold tabular-nums mb-1 ${isToday ? 'text-[#2c7a7b]' : 'text-slate-600'}">${d.getDate()}</div>
                                     <div class="space-y-1">
                                         ${list.slice(0, 2).map(s => `
@@ -4380,11 +4464,11 @@
                 }
 
                 const headerHtml = `
-                    <div class="px-4 py-2.5 bg-slate-50/80 border-b border-slate-100 grid grid-cols-12 items-center gap-2 text-[11px] font-extrabold text-slate-400">
-                        <div class="col-span-6 sm:col-span-5">캐릭터 ${members.length}명</div>
-                        <div class="col-span-3 sm:col-span-2 text-right">레벨</div>
-                        <div class="col-span-3 sm:col-span-2 text-right">전투력</div>
-                        <div class="hidden sm:block sm:col-span-3 text-right pr-1">갱신</div>
+                    <div class="px-4 py-2.5 bg-slate-50/80 border-b border-slate-100 grid grid-cols-[minmax(0,1fr)_auto_auto] sm:grid-cols-[minmax(0,1fr)_auto_auto_auto] items-center gap-x-3 sm:gap-x-4 text-[11px] font-extrabold text-slate-400">
+                        <div class="min-w-0 truncate">캐릭터 ${members.length}명</div>
+                        <div class="text-right whitespace-nowrap min-w-[3.5rem]">레벨</div>
+                        <div class="text-right whitespace-nowrap min-w-[4.5rem]">전투력</div>
+                        <div class="hidden sm:block text-right pr-1 whitespace-nowrap min-w-[4.5rem]">갱신</div>
                     </div>
                 `;
 
@@ -4396,30 +4480,30 @@
                     const refText = formatRefreshTime(m.lastRefreshedAt);
                     return `
                         <div onclick="window.selectCharacter('${escapeHtml(m.id)}')"
-                            class="px-4 py-3 grid grid-cols-12 items-center gap-2 cursor-pointer transition border-l-2 ${isSelected ? 'bg-[#eaf4f3]/65 border-l-[#2c7a7b]' : 'bg-white border-l-transparent hover:bg-slate-50/70'}">
-                            <div class="col-span-6 sm:col-span-5 flex items-center gap-2.5 min-w-0">
+                            class="px-4 py-3 grid grid-cols-[minmax(0,1fr)_auto_auto] sm:grid-cols-[minmax(0,1fr)_auto_auto_auto] items-center gap-x-3 sm:gap-x-4 cursor-pointer transition border-l-2 ${isSelected ? 'bg-[#eaf4f3]/65 border-l-[#2c7a7b]' : 'bg-white border-l-transparent hover:bg-slate-50/70'}">
+                            <div class="flex items-center gap-2.5 min-w-0">
                                 ${emblemHtml}
                                 <div class="min-w-0">
-                                    <div class="flex items-center gap-1.5">
+                                    <div class="flex items-center gap-1.5 min-w-0">
                                         <span class="text-xs sm:text-sm font-extrabold text-[#262A2D] truncate">${escapeHtml(m.charName)}</span>
-                                        ${isRep ? '<span class="px-1.5 py-0.5 rounded-md bg-[#eaf4f3] text-[#1b6e6d] text-[10px] font-extrabold shrink-0">대표</span>' : ''}
-                                        ${multiOwner && m.ownerName ? `<span class="px-1.5 py-0.5 rounded-md bg-slate-100 text-slate-500 text-[10px] font-bold shrink-0">${escapeHtml(m.ownerName)}</span>` : ''}
+                                        ${isRep ? '<span class="px-1.5 py-0.5 rounded-md bg-[#eaf4f3] text-[#1b6e6d] text-[10px] font-extrabold shrink-0 whitespace-nowrap">대표</span>' : ''}
+                                        ${multiOwner && m.ownerName ? `<span class="px-1.5 py-0.5 rounded-md bg-slate-100 text-slate-500 text-[10px] font-bold shrink-0 whitespace-nowrap">${escapeHtml(m.ownerName)}</span>` : ''}
                                     </div>
                                     <div class="text-[11px] text-slate-500 font-semibold truncate">
                                         ${escapeHtml(m.server || '')}${m.server && m.job ? ' · ' : ''}${escapeHtml(m.job || '')}
                                     </div>
                                 </div>
                             </div>
-                            <div class="col-span-3 sm:col-span-2 text-right text-xs sm:text-sm font-extrabold text-[#262A2D] tabular-nums">
+                            <div class="text-right text-xs sm:text-sm font-extrabold text-[#262A2D] tabular-nums whitespace-nowrap min-w-[3.5rem]">
                                 ${fmtNum(m.ilvl)}
                             </div>
-                            <div class="col-span-3 sm:col-span-2 text-right text-xs sm:text-sm font-extrabold tabular-nums ${cp ? 'text-[#262A2D]' : 'text-slate-400'}">
+                            <div class="text-right text-xs sm:text-sm font-extrabold tabular-nums whitespace-nowrap min-w-[4.5rem] ${cp ? 'text-[#262A2D]' : 'text-slate-400'}">
                                 ${cp || '-'}
                             </div>
-                            <div class="hidden sm:flex sm:col-span-3 items-center justify-end gap-1.5">
-                                <span class="text-[11px] font-semibold text-slate-400 tabular-nums">${escapeHtml(refText)}</span>
-                                <button type="button" onclick="event.stopPropagation(); window.refreshSingleCharacter('${escapeHtml(m.id)}')" title="개별 갱신"
-                                    class="w-7 h-7 rounded-lg hover:bg-white text-slate-400 hover:text-[#2c7a7b] flex items-center justify-center transition">
+                            <div class="hidden sm:flex items-center justify-end gap-1 whitespace-nowrap min-w-[4.5rem]">
+                                <span class="hidden xl:inline text-[11px] font-semibold text-slate-400 tabular-nums">${escapeHtml(refText)}</span>
+                                <button type="button" onclick="event.stopPropagation(); window.refreshSingleCharacter('${escapeHtml(m.id)}')" title="개별 갱신 (${escapeHtml(refText)})"
+                                    class="w-7 h-7 rounded-lg hover:bg-white text-slate-400 hover:text-[#2c7a7b] flex items-center justify-center shrink-0 transition">
                                     <i class="ph-bold ph-arrows-clockwise text-sm"></i>
                                 </button>
                             </div>
@@ -4511,20 +4595,20 @@
                         </div>
                     </div>
 
-                    <div class="grid grid-cols-2 sm:grid-cols-4 gap-2 p-3.5 rounded-2xl bg-slate-50 border border-slate-100">
-                        <div>
+                    <div class="grid grid-cols-2 xl:grid-cols-4 gap-2 p-3.5 rounded-2xl bg-slate-50 border border-slate-100">
+                        <div class="min-w-0">
                             <div class="text-[11px] font-bold text-slate-400">레벨</div>
-                            <div class="text-sm sm:text-base font-extrabold text-[#262A2D] tabular-nums mt-0.5">${fmtNum(m.ilvl)}</div>
+                            <div class="text-sm sm:text-base font-extrabold text-[#262A2D] tabular-nums mt-0.5 whitespace-nowrap">${fmtNum(m.ilvl)}</div>
                         </div>
-                        <div>
+                        <div class="min-w-0">
                             <div class="text-[11px] font-bold text-slate-400">전투력</div>
-                            <div class="text-sm sm:text-base font-extrabold text-[#1b6e6d] tabular-nums mt-0.5">${cp || '-'}</div>
+                            <div class="text-sm sm:text-base font-extrabold text-[#1b6e6d] tabular-nums mt-0.5 whitespace-nowrap">${cp || '-'}</div>
                         </div>
-                        <div>
+                        <div class="min-w-0">
                             <div class="text-[11px] font-bold text-slate-400">이번 주 숙제</div>
-                            <div class="text-sm sm:text-base font-extrabold text-[#262A2D] tabular-nums mt-0.5">${doneRaids} <span class="text-xs text-slate-400 font-bold">/ ${enabledRaids.length}</span></div>
+                            <div class="text-sm sm:text-base font-extrabold text-[#262A2D] tabular-nums mt-0.5 whitespace-nowrap">${doneRaids} <span class="text-xs text-slate-400 font-bold">/ ${enabledRaids.length}</span></div>
                         </div>
-                        <div>
+                        <div class="min-w-0">
                             <div class="text-[11px] font-bold text-slate-400">다음 일정</div>
                             ${nextSched
                                 ? `<button type="button" onclick="window.switchMainTab('schedule'); window.openScheduleDetail('${escapeHtml(nextSched.id)}');" class="text-left text-xs font-extrabold text-[#2c7a7b] hover:underline truncate block w-full mt-1">${escapeHtml(nextSched.raidName)} ${escapeHtml(nextSched.time)}</button>`
@@ -5267,9 +5351,11 @@
                 renderHomeworkTab();
                 renderCharactersTab();
                 renderManageTab();
+                requestAnimationFrame(syncLayoutMetrics);
             }
 
             document.addEventListener('DOMContentLoaded', function () {
+                bindLayoutMetricsObserver();
                 initFirebaseIfConfigured();
 
                 const savedNick = localStorage.getItem(LS_NICK) || '';
